@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appName": "FormatHub",
+    "appDescription": "Universal file converter and editor",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "download": "Download",
+    "upload": "Upload",
+    "processing": "Processing",
+    "complete": "Complete",
+    "failed": "Failed"
+  },
+  "navigation": {
+    "home": "Home",
+    "convert": "Convert",
+    "compress": "Compress",
+    "tools": "Tools",
+    "history": "History",
+    "formats": "Formats",
+    "howItWorks": "How It Works",
+    "about": "About",
+    "settings": "Settings"
+  },
+  "convert": {
+    "title": "File Converter",
+    "selectFile": "Select File",
+    "selectFormat": "Select Target Format",
+    "convert": "Convert",
+    "selectFormat": "Choose format...",
+    "supportedFormats": "Supported Formats"
+  },
+  "compress": {
+    "title": "File Compressor",
+    "selectFile": "Select File",
+    "quality": "Quality",
+    "compress": "Compress",
+    "compressionLevel": "Compression Level"
+  },
+  "tools": {
+    "title": "File Tools",
+    "images": "Images",
+    "videos": "Videos",
+    "pdf": "PDF",
+    "archives": "Archives",
+    "ebooks": "E-Books",
+    "vector": "Vector",
+    "ocr": "OCR",
+    "batch": "Batch"
+  },
+  "history": {
+    "title": "Operation History",
+    "empty": "No history yet",
+    "clearAll": "Clear All",
+    "date": "Date",
+    "operation": "Operation",
+    "file": "File",
+    "status": "Status"
+  },
+  "errors": {
+    "fileTooBig": "File exceeds maximum size (2GB)",
+    "unsupportedFormat": "Unsupported file format",
+    "conversionFailed": "Conversion failed. Please try again.",
+    "serverError": "Server error. Please try again later.",
+    "networkError": "Network error. Check your connection.",
+    "invalidPassword": "Invalid password",
+    "corruptedFile": "File is corrupted"
+  },
+  "messages": {
+    "uploadSuccess": "File uploaded successfully",
+    "conversionComplete": "Conversion complete",
+    "compressionComplete": "Compression complete",
+    "processingFile": "Processing file...",
+    "selectFileFirst": "Please select a file first"
+  }
+}

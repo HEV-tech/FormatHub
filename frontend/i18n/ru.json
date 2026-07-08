@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appName": "FormatHub",
+    "appDescription": "Универсальный конвертер и редактор файлов",
+    "loading": "Загрузка...",
+    "error": "Ошибка",
+    "success": "Успешно",
+    "cancel": "Отмена",
+    "download": "Скачать",
+    "upload": "Загрузить",
+    "processing": "Обработка",
+    "complete": "Завершено",
+    "failed": "Ошибка"
+  },
+  "navigation": {
+    "home": "Главная",
+    "convert": "Конвертация",
+    "compress": "Сжатие",
+    "tools": "Инструменты",
+    "history": "История",
+    "formats": "Форматы",
+    "howItWorks": "Как это работает",
+    "about": "О приложении",
+    "settings": "Параметры"
+  },
+  "convert": {
+    "title": "Конвертер файлов",
+    "selectFile": "Выбрать файл",
+    "selectFormat": "Выбрать целевой формат",
+    "convert": "Конвертировать",
+    "selectFormat": "Выберите формат...",
+    "supportedFormats": "Поддерживаемые форматы"
+  },
+  "compress": {
+    "title": "Компрессор файлов",
+    "selectFile": "Выбрать файл",
+    "quality": "Качество",
+    "compress": "Сжать",
+    "compressionLevel": "Уровень сжатия"
+  },
+  "tools": {
+    "title": "Инструменты",
+    "images": "Изображения",
+    "videos": "Видео",
+    "pdf": "PDF",
+    "archives": "Архивы",
+    "ebooks": "Электронные книги",
+    "vector": "Вектор",
+    "ocr": "Распознавание текста",
+    "batch": "Пакетная обработка"
+  },
+  "history": {
+    "title": "История операций",
+    "empty": "История пуста",
+    "clearAll": "Очистить всё",
+    "date": "Дата",
+    "operation": "Операция",
+    "file": "Файл",
+    "status": "Статус"
+  },
+  "errors": {
+    "fileTooBig": "Файл превышает максимальный размер (2ГБ)",
+    "unsupportedFormat": "Неподдерживаемый формат файла",
+    "conversionFailed": "Ошибка при конвертации. Попробуйте ещё раз.",
+    "serverError": "Ошибка сервера. Попробуйте позже.",
+    "networkError": "Ошибка сети. Проверьте подключение.",
+    "invalidPassword": "Неверный пароль",
+    "corruptedFile": "Файл повреждён"
+  },
+  "messages": {
+    "uploadSuccess": "Файл успешно загружен",
+    "conversionComplete": "Конвертация завершена",
+    "compressionComplete": "Сжатие завершено",
+    "processingFile": "Обработка файла...",
+    "selectFileFirst": "Сначала выберите файл"
+  }
+}
