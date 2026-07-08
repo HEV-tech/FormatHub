@@ -18,5 +18,9 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
+  },
+  "overrides": {
+    "next": "16.2.10",
+    "postcss": "8.5.16"
   }
 }
