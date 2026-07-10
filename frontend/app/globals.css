@@ -1,154 +1,216 @@
-:root {
-  --primary: #3B82F6;
-  --secondary: #8B5CF6;
-  --accent: #EC4899;
-  --dark: #0F172A;
-  --light: #F8FAFC;
-  --error: #EF4444;
-  --success: #10B981;
-  --warning: #F59E0B;
-}
+/* ============================================================
+   ГЛОБАЛЬНЫЕ СТИЛИ — FormatHub
+   ============================================================ */
 
-* {
+/* ---------- 1. Импорт шрифтов ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+/* ---------- 2. Сброс и базовые настройки ---------- */
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  font-size: 16px;
+ul,
+ol {
+  list-style: none;
 }
 
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ---------- 3. Корневые CSS-переменные ---------- */
+:root {
+  /* ===== ЦВЕТА (ваши имена) ===== */
+  --primary-black: #09090B;
+  --secondary-black: #131315;
+  --border: #3F3F46;
+  --secondary-white: #9B9B9B;
+  --primary-white: #FFFFFF;
+
+  --success: #22C55E;
+  --warning: #EAB308;
+  --error: #EF4444;
+  --info: #3B82F6;
+
+  /* Дополнительные оттенки для гибкости */
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-dark: rgba(0, 0, 0, 0.2);
+  --text-muted: #D1D1D1;           /* для статистики */
+  --accent-green: var(--success);   /* синоним для индикаторов */
+
+  /* ===== ШРИФТЫ ===== */
+  --font-family-base: 'Circular Std', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-heading: 'Inter', sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ===== РАЗМЕРЫ ШРИФТА ===== */
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 30px;
+  --font-size-3xl: 36px;
+  --font-size-4xl: 48px;
+  --font-size-5xl: 72px;            /* для главного заголовка */
+
+  /* ===== МЕЖДУСТРОЧНЫЙ ИНТЕРВАЛ ===== */
+  --line-height-tight: 1.1;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* ===== ОТСТУПЫ ===== */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+
+  /* ===== РАДИУСЫ ===== */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 50px;
+  --radius-full: 9999px;
+
+  /* ===== ТЕНИ ===== */
+  --shadow-white-sm: 0px 0px 30px rgba(255, 255, 255, 0.15);
+  --shadow-white-md: 0px 0px 40px rgba(255, 255, 255, 0.2);
+  --shadow-inset: inset 0px 1px 1px 1px rgba(255, 255, 255, 0.05),
+                  inset 0px -1px 20px 1px rgba(0, 0, 0, 0.2);
+
+  /* ===== ГРАДИЕНТЫ (декоративные) ===== */
+  --gradient-documents: conic-gradient(from 54deg at 53.13% 47.5%,
+    #00cfff 0%, #0052ff 20%, #00a2ff 40%, #0033cc 60%, #0077ee 80%);
+  --gradient-spreadsheets: conic-gradient(from 54deg at 53.13% 47.5%,
+    #79e86c 0%, #107c41 20%, #4aa647 40%, #0b5e2e 60%, #1a8c4a 80%);
+  --gradient-presentations: conic-gradient(from 54deg at 53.13% 47.5%,
+    #ffb347 0%, #e64326 20%, #ea7b33 40%, #d56029 60%, #d83a1f 80%);
+  --gradient-images: conic-gradient(from 180deg at 50% 50%,
+    #e8a317 0%, #ffd700 20%, #f28c00 40%, #ffe226 60%, #d96600 80%);
+  --gradient-video: conic-gradient(from 180deg at 50% 50%,
+    #ff0b48 0%, #dc143c 20%, #ff3366 40%, #ff4d4d 60%, #fd2323 80%);
+  --gradient-vector: conic-gradient(from 180deg at 50% 50%,
+    #00c6d3 0%, #00ffd3 20%, #098587 40%, #00f0ff 60%, #098587 80%);
+  --gradient-audio: conic-gradient(from 180deg at 50% 50%,
+    #8f00ff 0%, #dd44ff 20%, #6600cc 40%, #cc33ff 60%, #4b0082 80%);
+  --gradient-ebooks: conic-gradient(from 180deg at 50% 50%,
+    #a29064 0%, #d2bd89 20%, #938153 40%, #d2bd89 60%, #D2BD89 80%);
+  --gradient-pdf: conic-gradient(from 180deg at 50% 50%,
+    #ff0000 0%, #b70000 20%, #cc0000 40%, #ff3333 60%, #be1212 80%);
+  --gradient-3d: conic-gradient(from 180deg at 50% 50%,
+    #c82579 0%, #d43f7a 20%, #da2884 40%, #f76b9b 60%, #9b1d5e 80%);
+  --gradient-archives: conic-gradient(from 180deg at 50% 50%,
+    #7a7f89 0%, #595c62 20%, #7c8391 40%, #4a4f59 60%, #414752 80%);
+  --gradient-cad: conic-gradient(from 180deg at 50% 50%,
+    #4f8a9a 0%, #4f8a9a 20%, #2c5a6e 40%, #7bb2c2 60%, #2c5a6e 80%);
+  --gradient-js: conic-gradient(from 180deg at 50% 50%,
+    #fec001 0%, #ffc82e 20%, #e6a800 40%, #ffd645 60%, #ff9d01 80%);
+  --gradient-html: conic-gradient(from 180deg at 50% 50%,
+    #f26527 0%, #e8672d 20%, #e54c25 40%, #f57c3a 60%, #c63d1e 80%);
+  --gradient-css: conic-gradient(from 180deg at 50% 50%,
+    #2965e9 0%, #3b7dd6 20%, #254ddf 40%, #4a8af4 60%, #1a3fa8 80%);
+  --gradient-react: conic-gradient(from 180deg at 50% 50%,
+    #00d9fc 0%, #20d4f0 20%, #00bcd4 40%, #4de8ff 60%, #009fb8 80%);
+  --gradient-database: conic-gradient(from 180deg at 50% 50%,
+    #2b4fa6 0%, #4a6fe0 20%, #1a3b8c 40%, #6c8cff 60%, #122e78 80%);
+  --gradient-disk: conic-gradient(from 180deg at 50% 50%,
+    #c62828 0%, #d32f2f 20%, #b71c1c 40%, #e57373 60%, #8d1b1b 80%);
+  --gradient-latex: conic-gradient(from 180deg at 50% 50%,
+    #90caf9 0%, #bbdefb 20%, #58b0f8 40%, #e3f2fd 60%, #4398e2 80%);
+  --gradient-json: conic-gradient(from 180deg at 50% 50%,
+    #b8a86a 0%, #c4b07a 20%, #a0905a 40%, #e6d3a0 60%, #6e6040 80%);
+  --gradient-md: conic-gradient(from 180deg at 50% 50%,
+    #814ce8 0%, #9b6cf0 20%, #6128cd 40%, #aa87ef 60%, #4a1c9f 80%);
+  --gradient-apk: conic-gradient(from 180deg at 50% 50%,
+    #afb42b 0%, #c0ca33 20%, #a4c639 40%, #d4e157 60%, #7cb342 80%);
+  --gradient-fonts: conic-gradient(from 180deg at 50% 50%,
+    #5c73c0 0%, #5a7cca 20%, #2a4bb8 40%, #6f7dc0 60%, #1b3e7a 80%);
+  --gradient-crypto: conic-gradient(from 180deg at 50% 50%,
+    #00e676 0%, #1de9b6 20%, #00bfa5 40%, #64ffda 60%, #00695c 80%);
+  --gradient-subtitles: conic-gradient(from 180deg at 50% 50%,
+    #00b8d4 0%, #00e5ff 20%, #0097a7 40%, #4dd0e1 60%, #006064 80%);
+  --gradient-gis: conic-gradient(from 180deg at 50% 50%,
+    #d84315 0%, #bc411c 20%, #a84829 40%, #d56e49 60%, #803b2b 80%);
+  --gradient-scientific: conic-gradient(from 180deg at 50% 50%,
+    #536dfe 0%, #7c4dff 20%, #304ffe 40%, #b388ff 60%, #1a237e 80%);
+  --gradient-email: conic-gradient(from 180deg at 50% 50%,
+    #ff1744 0%, #ff5252 20%, #d50000 40%, #ff8a80 60%, #b71c1c 80%);
+  --gradient-bio: conic-gradient(from 180deg at 50% 50%,
+    #20b26e 0%, #48d186 20%, #00d15e 40%, #5fa07c 60%, #008b53 80%);
+  --gradient-ml: conic-gradient(from 180deg at 50% 50%,
+    #00695c 0%, #00796b 20%, #004d40 40%, #00897b 60%, #004c4c 80%);
+  --gradient-satellite: conic-gradient(from 180deg at 50% 50%,
+    #3e3050 0%, #653691 20%, #3b2042 40%, #8d48b7 60%, #251535 80%);
+  --gradient-electronics: conic-gradient(from 180deg at 50% 50%,
+    #2e8b57 0%, #3cb371 20%, #1e6b3a 40%, #5f9f6f 60%, #0f4c2a 80%);
+  --gradient-project: conic-gradient(from 180deg at 50% 50%,
+    #f9a825 0%, #bf8f00 20%, #ffca28 40%, #f57f17 60%, #e6a800 80%);
+  --gradient-bibliography: conic-gradient(from 180deg at 50% 50%,
+    #6d4c41 0%, #885340 20%, #3e2723 40%, #795548 60%, #2d1a11 80%);
+  --gradient-publishing: conic-gradient(from 180deg at 50% 50%,
+    #800000 0%, #a00000 20%, #600000 40%, #c00000 60%, #400000 80%);
+  --gradient-finance: conic-gradient(from 180deg at 50% 50%,
+    #009624 0%, #00c853 20%, #006400 40%, #69f0ae 60%, #004d00 80%);
+  --gradient-medical: conic-gradient(from 180deg at 50% 50%,
+    #0288d1 0%, #039be5 20%, #01579b 40%, #4fc3f7 60%, #0d47a1 80%);
+
+  /* ===== ПРОЧЕЕ ===== */
+  --max-width-container: 1280px;
+  --backdrop-blur: blur(6px);
+  --border-style-dashed: dashed;
+}
+
+/* ---------- 4. Базовые стили для body ---------- */
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  color: var(--primary-white);
+  background-color: var(--primary-black);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--light);
-  color: var(--dark);
 }
 
-.dark {
-  background-color: var(--dark);
-  color: var(--light);
+/* ---------- 5. Стили для элементов форм ---------- */
+input,
+button,
+textarea,
+select {
+  font: inherit;
 }
 
-/* Glitch Effect */
-.glitch {
-  position: relative;
-  animation: glitch 0.5s ease-in-out;
+/* ---------- 6. Утилитарные классы ---------- */
+.container {
+  max-width: var(--max-width-container);
+  margin: 0 auto;
+  padding: 0 var(--spacing-6);
 }
 
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
+.visually-hidden {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.glitch::before {
-  animation: glitch-1 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-  color: #ff0033;
-  z-index: -1;
-}
-
-.glitch::after {
-  animation: glitch-2 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) reverse infinite;
-  color: #0033ff;
-  z-index: -2;
-}
-
-@keyframes glitch-1 {
-  0% {
-    clip-path: inset(40% 0 61% 0);
-    transform: translate(-2px, -2px);
-  }
-  20% {
-    clip-path: inset(92% 0 1% 0);
-    transform: translate(2px, 2px);
-  }
-  40% {
-    clip-path: inset(43% 0 1% 0);
-    transform: translate(-2px, 2px);
-  }
-  60% {
-    clip-path: inset(25% 0 58% 0);
-    transform: translate(2px, -2px);
-  }
-  80% {
-    clip-path: inset(54% 0 7% 0);
-    transform: translate(-2px, -2px);
-  }
-  100% {
-    clip-path: inset(58% 0 43% 0);
-    transform: translate(2px, 2px);
-  }
-}
-
-@keyframes glitch-2 {
-  0% {
-    clip-path: inset(61% 0 30% 0);
-    transform: translate(2px, 2px);
-  }
-  20% {
-    clip-path: inset(1% 0 58% 0);
-    transform: translate(-2px, -2px);
-  }
-  40% {
-    clip-path: inset(1% 0 43% 0);
-    transform: translate(2px, 2px);
-  }
-  60% {
-    clip-path: inset(58% 0 25% 0);
-    transform: translate(-2px, 2px);
-  }
-  80% {
-    clip-path: inset(7% 0 54% 0);
-    transform: translate(2px, -2px);
-  }
-  100% {
-    clip-path: inset(43% 0 58% 0);
-    transform: translate(-2px, 2px);
-  }
-}
-
-/* Shake Animation */
-@keyframes shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  10%, 30%, 50%, 70%, 90% {
-    transform: translateX(-10px);
-  }
-  20%, 40%, 60%, 80% {
-    transform: translateX(10px);
-  }
-}
-
-.shake {
-  animation: shake 0.5s ease-in-out;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--light);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--secondary);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }

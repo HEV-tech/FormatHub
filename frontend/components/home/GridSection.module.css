@@ -1,0 +1,465 @@
+/* ============================================================
+   GridSection.module.css (исправленная версия)
+   ============================================================ */
+
+.gridSection {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 1232px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+/* ----- Хедер ----- */
+.gridHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.gridHeaderLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gridTitle {
+  font-family: var(--font-family-base);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.75px;
+  color: var(--primary-white);
+  margin: 0;
+}
+
+.gridSubtitle {
+  font-family: var(--font-family-base);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--secondary-white);
+  margin: 0;
+}
+
+.gridHeaderButton {
+  all: unset;
+  background-color: var(--secondary-black);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 14px 32px;
+  font-family: var(--font-family-base);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--primary-white);
+  box-shadow: var(--shadow-inset);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.gridHeaderButton:hover {
+  background-color: #1f1f23;
+  border-color: #5a5a63;
+  transform: scale(1.02);
+}
+
+/* ----- Сетка ----- */
+.gridContainer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 280px 280px 280px;
+  gap: 16px;
+  width: 100%;
+}
+
+.card {
+  background-color: var(--secondary-black);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+/* ----- Градиентный шар (декор) ----- */
+.glow {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  border-radius: 50%;
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+/* ----- Контент карточки (поверх всех бликов) ----- */
+.cardContent {
+  position: relative;
+  z-index: 3;   /* выше всех бликов (z-index до 2) */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+/* Обёртка иконки – явно непрозрачная с фоном */
+.iconWrapper {
+  width: 48px;
+  height: 48px;
+  background-color: var(--secondary-black);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 1;
+}
+
+.cardIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary-white);
+  display: block;
+}
+
+.cardTitle {
+  font-family: var(--font-family-base);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: -0.5px;
+  color: var(--primary-white);
+  margin: 0;
+}
+
+.cardDescription {
+  font-family: var(--font-family-base);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--secondary-white);
+  margin: 0;
+}
+
+/* Теги (Video) */
+.cardTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: relative;
+  z-index: 3;   /* поверх бликов */
+  margin-top: auto;
+}
+
+.tag {
+  background-color: var(--primary-black);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: var(--font-family-mono);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Прогресс-бар (Enterprise) */
+.progressBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  position: relative;
+  z-index: 3;   /* поверх бликов */
+  width: 100%;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 16px;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progressFill {
+  height: calc(100% - 6px);
+  background-color: var(--primary-white);
+  border-radius: 9999px;
+  position: relative;
+  top: 3px;
+  transition: width 0.6s ease;
+}
+
+.progressLabel {
+  font-family: var(--font-family-mono);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--secondary-white);
+  flex-shrink: 0;
+}
+
+/* ----- Позиционирование карточек ----- */
+.cardVideo {
+  grid-column: 1 / 4;
+  grid-row: 1 / 2;
+}
+
+.cardImage {
+  grid-column: 4 / 5;
+  grid-row: 1 / 2;
+}
+
+.cardPdf {
+  grid-column: 1 / 2;
+  grid-row: 2 / 3;
+}
+
+.cardDocuments {
+  grid-column: 2 / 5;
+  grid-row: 2 / 3;
+}
+
+.cardEnterprise {
+  grid-column: 1 / 5;
+  grid-row: 3 / 4;
+  min-height: 140px;
+}
+
+/* ----- Градиенты для карточек с одним бликом ----- */
+.cardVideo .glow {
+  background: var(--gradient-video);
+  right: -9px;
+  top: -69px;
+  z-index: 0;
+}
+
+.cardImage .glow {
+  background: var(--gradient-images);
+  right: -19px;
+  top: 176px;
+  z-index: 0;
+}
+
+.cardPdf .glow {
+  background: var(--gradient-pdf);
+  right: 108px;
+  top: 209px;
+  z-index: 0;
+}
+
+/* ----- Documents – 3 блика (z-index 0,1,2) ----- */
+.glowDocuments1 {
+  background: var(--gradient-documents);
+  right: 518px;
+  bottom: 159px;
+  z-index: 0;
+}
+
+.glowDocuments2 {
+  background: var(--gradient-spreadsheets);
+  right: 227px;
+  bottom: -128px;
+  z-index: 1;
+}
+
+.glowDocuments3 {
+  background: var(--gradient-presentations);
+  right: -48px;
+  bottom: 175px;
+  z-index: 2;
+}
+
+/* ----- Enterprise – 3 блика (z-index 0,1,2) ----- */
+.glowEnterprise1 {
+  background: var(--gradient-vector);
+  right: 549px;
+  bottom: 191px;
+  z-index: 0;
+}
+
+.glowEnterprise2 {
+  background: var(--gradient-audio);
+  right: 878px;
+  bottom: -158px;
+  z-index: 1;
+}
+
+.glowEnterprise3 {
+  background: var(--gradient-latex);
+  right: 74px;
+  bottom: -57px;
+  z-index: 2;
+}
+
+/* ----- Адаптив: планшет (641–1024px) ----- */
+@media (max-width: 1024px) {
+  .gridContainer {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .cardVideo,
+  .cardDocuments,
+  .cardEnterprise {
+    grid-column: 1 / 3;
+  }
+
+  .cardImage,
+  .cardPdf {
+    grid-column: span 1;
+  }
+
+  .cardVideo {
+    grid-row: auto;
+    min-height: 220px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .cardDescription br {
+    display: none;
+  }
+
+  /* Корректировка позиций бликов для планшета */
+  .glowDocuments1 { right: 200px; bottom: 100px; }
+  .glowDocuments2 { right: 100px; bottom: -80px; }
+  .glowDocuments3 { right: -30px; bottom: 120px; }
+
+  .glowEnterprise1 { right: 200px; bottom: 120px; }
+  .glowEnterprise2 { right: 300px; bottom: -100px; }
+  .glowEnterprise3 { right: 30px; bottom: -30px; }
+}
+
+/* ----- Адаптив: мобильные (≤640px) ----- */
+@media (max-width: 640px) {
+  .gridContainer {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .cardVideo,
+  .cardImage,
+  .cardPdf,
+  .cardDocuments,
+  .cardEnterprise {
+    grid-column: 1 / 2;
+    grid-row: auto;
+    min-height: 180px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .gridHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .gridHeaderButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cardTitle {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .cardDescription {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .cardDescription br {
+    display: none;
+  }
+
+  .cardTags {
+    gap: 6px;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 4px 10px;
+  }
+
+  .progressBar {
+    flex-wrap: wrap;
+  }
+
+  .progressLabel {
+    font-size: 14px;
+  }
+
+  /* Позиции бликов для мобильных (из Figma) */
+  .glowDocuments1 {
+    right: 202px;
+    bottom: 191px;
+    z-index: 2;
+  }
+  .glowDocuments2 {
+    right: -105px;
+    bottom: 215px;
+    z-index: 0;
+  }
+  .glowDocuments3 {
+    right: 43px;
+    bottom: -198px;
+    z-index: 1;
+  }
+
+  .glowEnterprise1 {
+    right: 123px;
+    bottom: 215px;
+    z-index: 0;
+  }
+  .glowEnterprise2 {
+    right: 287px;
+    bottom: -176px;
+    z-index: 1;
+  }
+  .glowEnterprise3 {
+    right: -91px;
+    bottom: -109px;
+    z-index: 2;
+  }
+
+  .cardVideo .glow {
+    right: -21px;
+    top: -135px;
+  }
+  .cardImage .glow {
+    right: -19px;
+    top: 176px;
+  }
+  .cardPdf .glow {
+    right: -7px;
+    top: 216px;
+  }
+}

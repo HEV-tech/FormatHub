@@ -1,0 +1,100 @@
+/* - - - CtaSection.module.css - - - */
+
+.cta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 80px 24px;
+    width: 100%;
+    max-width: 1232px;
+    margin: 0 auto;
+    border-top: 1px dashed var(--border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-sizing: border-box;
+}
+
+.ctaContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 576px;
+}
+
+.ctaTitle {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -1.2px;
+    color: var(--primary-white);
+    text-align: center;
+    margin: 0;
+}
+
+.ctaDescription {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--secondary-white);
+    text-align: center;
+    margin: 0 0 16px;
+}
+
+.ctaButton {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 32px;
+    background-color: var(--primary-white);
+    border-radius: 50px;
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.ctaButton:hover {
+    background-color: #f0f0f0;
+    box-shadow: 0 0 60px rgba(255, 255, 255, 0.25);
+    transform: scale(1.02);
+}
+
+.ctaButtonLabel {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--primary-black);
+    text-align: center;
+}
+
+/* ----- Адаптив ----- */
+@media (max-width: 1024px) {
+    .cta {
+        padding: 60px 24px;
+    }
+}
+
+@media (max-width: 640px) {
+    .cta {
+        padding: 48px 16px;
+    }
+
+    .ctaContent {
+        gap: 20px;
+    }
+
+    .ctaButton {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .ctaDescription br {
+        display: none;
+    }
+}

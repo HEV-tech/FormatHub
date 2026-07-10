@@ -1,0 +1,120 @@
+{
+  "common": {
+    "appName": "FormatHub",
+    "appDescription": "Universal file converter and editor",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "download": "Download",
+    "upload": "Upload",
+    "processing": "Processing",
+    "complete": "Complete",
+    "failed": "Failed",
+    "version": "FormatHub v1.0.0",
+    "copyright": "© 2024 FormatHub Inc."
+  },
+  "navigation": {
+    "home": "Home",
+    "convert": "Convert",
+    "tools": "Tools",
+    "history": "History",
+    "info": "Info",
+    "language": "Language",
+    "ru": "RU",
+    "en": "EN"
+  },
+  "home": {
+    "badge": "v2.0 Native Engine is live",
+    "title": "Convert in a second",
+    "titleHighlight": "Trust it for life",
+    "description": "The ultimate format manipulation hub. Locally processed, lightning fast, and meticulously designed for professionals.",
+    "primaryButton": "Launch App",
+    "secondaryButton": "Explore Tools"
+  },
+  "stats": {
+    "filesProcessed": "12.4M+",
+    "filesProcessedLabel": "FILES PROCESSED",
+    "privacyLeaks": "0.00",
+    "privacyLeaksLabel": "PRIVACY LEAKS",
+    "localProcessing": "100%",
+    "localProcessingLabel": "LOCAL PROCESSING"
+  },
+  "tools": {
+    "grid": {
+      "title": "Powerful Tools",
+      "subtitle": "Everything you need, built right into the browser.",
+      "button": "All Formats"
+    },
+    "cards": {
+      "video": {
+        "title": "Video Production",
+        "description": "Professional grade encoding with WebAssembly powered hardware acceleration directly in your browser."
+      },
+      "image": {
+        "title": "Image Engine",
+        "description": "Lossless compression & next-gen formats."
+      },
+      "pdf": {
+        "title": "PDF Tools",
+        "description": "Merge, split, and optimize secure documents."
+      },
+      "documents": {
+        "title": "Multiple formats",
+        "description": "Flawless conversion between Word, Excel, PowerPoint and open formats without losing formatting."
+      },
+      "enterprise": {
+        "title": "Enterprise Batch Support",
+        "description": "Process thousands of files simultaneously.",
+        "progressLabel": "32%"
+      },
+      "tags": {
+        "prores": "PRORES",
+        "h265": "H.265",
+        "av1": "AV1",
+        "webm": "WEBM"
+      }
+    }
+  },
+  "advantages": {
+    "title": "Core Advantages",
+    "subtitle": "Built for performance, privacy, and reliability.",
+    "privacy": {
+      "title": "Total Privacy",
+      "description": "Your files never leave your computer. We don't even have a server to store them on."
+    },
+    "speed": {
+      "title": "Native Speed",
+      "description": "Utilizes your local CPU and GPU for hardware-accelerated transcoding and rendering."
+    },
+    "openFormat": {
+      "title": "Open Format",
+      "description": "Powered by industry-standard FFmpeg and WebAssembly for maximum reliability."
+    }
+  },
+  "cta": {
+    "title": "Ready to begin?",
+    "description": "Drop your files and experience the fastest, most secure conversion process available on the web.",
+    "button": "Start Converting Now"
+  },
+  "footer": {
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service"
+  },
+  "errors": {
+    "fileTooBig": "File exceeds maximum size (2GB)",
+    "unsupportedFormat": "Unsupported file format",
+    "conversionFailed": "Conversion failed. Please try again.",
+    "serverError": "Server error. Please try again later.",
+    "networkError": "Network error. Check your connection.",
+    "invalidPassword": "Invalid password",
+    "corruptedFile": "File is corrupted"
+  },
+  "messages": {
+    "uploadSuccess": "File uploaded successfully",
+    "conversionComplete": "Conversion complete",
+    "compressionComplete": "Compression complete",
+    "processingFile": "Processing file...",
+    "selectFileFirst": "Please select a file first"
+  }
+}

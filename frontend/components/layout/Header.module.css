@@ -1,0 +1,193 @@
+/* - - - Header.module.css - - - */
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    box-sizing: border-box;
+
+    background-color: var(--secondary-black);
+    border-bottom: 1px solid var(--border);
+
+    backdrop-filter: blur(6px) brightness(100%);
+    -webkit-backdrop-filter: blur(6px) brightness(100%);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.headerContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    max-width: 1280px;
+    width: 100%;
+    padding: 0 24px;
+    margin: 0 auto;
+}
+
+/* ----- Логотип ----- */
+.logoWrapper {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+.logoText {
+    font-family: var(--font-family-heading);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 28px;
+    letter-spacing: -0.45px;
+    color: var(--primary-white);
+    white-space: nowrap;
+}
+
+/* ----- Меню (по центру) ----- */
+.navMenu {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.menuWrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 180px;
+    height: 20px;
+    position: relative;
+}
+
+/* Каждый пункт меню */
+.menuItem {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Контейнер иконки – без внешней рамки */
+.menuIcon {
+    width: 20px;
+    height: 20px;
+    border: none;            /* убрали рамку */
+    position: relative;
+    z-index: 1;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Иконка внутри – наследует цвет */
+.menuIcon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+}
+
+/* Неактивная иконка – белый цвет (для stroke) */
+.iconInactive {
+    color: var(--primary-white);
+}
+
+/* Активная иконка – чёрный цвет (для stroke) */
+.iconActive {
+    color: var(--primary-black);
+}
+
+/* Белый круг с тенью под активной иконкой */
+.activeIndicator {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background: var(--primary-white);
+    border-radius: 50%;
+    box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.3);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ----- Действия справа ----- */
+.headerActions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+.languageToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.languageOption {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.languageRu {
+    color: var(--secondary-white);
+}
+
+.languageEn {
+    color: var(--primary-white);
+}
+
+.langSeparator {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--secondary-white);
+    opacity: 0.5;
+}
+
+.headerDivider {
+    width: 1px;
+    height: 16px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.themeToggle {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+/* ----- Адаптив ----- */
+@media (max-width: 1024px) {
+    .navMenu {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .headerContainer {
+        padding: 0 16px;
+    }
+
+    .headerActions {
+        gap: 8px;
+    }
+}

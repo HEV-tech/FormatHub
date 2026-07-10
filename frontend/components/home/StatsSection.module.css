@@ -1,0 +1,95 @@
+/* - - - StatsSection.module.css - - - */
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1232px;
+    margin: 0 auto;
+    border-top: 1px dashed var(--border);
+    border-bottom: 1px dashed var(--border);
+    box-sizing: border-box;
+}
+
+.statItem {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    padding: 48px 20px;
+    text-align: center;
+}
+
+.statItemMiddle {
+    border-left: 1px dashed var(--border);
+    border-right: 1px dashed var(--border);
+}
+
+.statValue {
+    font-family: var(--font-family-mono);
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 60px;
+    letter-spacing: -1.5px;
+    color: var(--primary-white);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+    margin-bottom: 12px;
+}
+
+/* Для первого значения (12.4M+) — цвет #D1D1D1 */
+.statValueMuted {
+    color: #d1d1d1; /* можно заменить на переменную, если добавить --text-light */
+}
+
+.statLabel {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--secondary-white);
+}
+
+/* ----- Адаптив ----- */
+@media (max-width: 1024px) {
+    .statItem {
+        padding: 32px 16px;
+    }
+
+    .statValue {
+        font-size: 36px;
+        line-height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .stats {
+        flex-direction: column;
+        border-bottom: none;
+    }
+
+    .statItem {
+        padding: 28px 16px;
+        border-bottom: 1px dashed var(--border);
+        width: 100%;
+    }
+
+    .statItem:last-child {
+        border-bottom: none;
+    }
+
+    .statItemMiddle {
+        border-left: none;
+        border-right: none;
+        border-top: 1px dashed var(--border);
+        border-bottom: 1px dashed var(--border);
+    }
+
+    .statValue {
+        font-size: 40px;
+        line-height: 48px;
+    }
+}
