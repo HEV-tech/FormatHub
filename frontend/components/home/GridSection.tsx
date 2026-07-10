@@ -1,7 +1,7 @@
 import classes from "./GridSection.module.css";
 
 import VideoIcon from "../../public/icons/formats/Video";
-import ImageIcon from "../../public/icons/formats/Image";
+import ImageIcon from "../../public/icons/formats/Images";
 import PdfIcon from "../../public/icons/formats/Pdf";
 import DocumentsIcon from "../../public/icons/formats/Documents";
 import LayerIcon from "../../public/icons/home/Layer";
