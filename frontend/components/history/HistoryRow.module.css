@@ -1,0 +1,119 @@
+/* - - - HistoryRow.module.css - - - */
+
+.row {
+    display: grid;
+    grid-template-columns: 28% 15% 15% 22% 20%;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px dashed var(--border);
+    min-height: 80px;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.colFileName {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.iconWrapper {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iconWrapperError {
+    background: var(--error);
+    border-color: var(--primary-white);
+}
+
+.iconWrapper svg {
+    width: 16px;
+    height: 16px;
+    color: var(--primary-white);
+}
+
+.fileNameWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.fileName {
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--primary-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.errorMessage {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.6px;
+    color: var(--error);
+}
+
+.colOperation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.formatTag {
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--primary-white);
+    white-space: nowrap;
+}
+
+.formatTagDim {
+    opacity: 0.5;
+    color: var(--secondary-white);
+}
+
+.separator {
+    color: var(--border);
+    font-size: 12px;
+    line-height: 18px;
+    flex-shrink: 0;
+}
+
+.colSize {
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--primary-white);
+    text-align: center;
+}
+
+.colDate {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--primary-white);
+    text-align: center;
+}

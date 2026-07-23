@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+
+import { useRouter, usePathname } from "next/navigation";
 import classes from "./Header.module.css";
 
-// Импорт иконок (все используют currentColor)
+// Импорт иконок
 import Home from "../../public/icons/header/menu/Home";
 import Tools from "../../public/icons/header/menu/Tools";
 import Convert from "../../public/icons/header/menu/Convert";
@@ -32,15 +33,36 @@ const {
 } = classes;
 
 const menuItems = [
-  { id: "home", Icon: Home },
-  { id: "tools", Icon: Tools },
-  { id: "convert", Icon: Convert },
-  { id: "history", Icon: History },
-  { id: "info", Icon: Info },
+  { id: "home", Icon: Home, path: "/" },        // для главной используем "/"
+  { id: "tools", Icon: Tools, path: "/tools" },
+  { id: "convert", Icon: Convert, path: "/convert" },
+  { id: "history", Icon: History, path: "/history" },
+  { id: "info", Icon: Info, path: "/info" },
 ];
 
-export default function Header() {
-  const [activeIndex, setActiveIndex] = useState(0);
+interface HeaderProps {
+  locale?: string; // опционально, чтобы избежать ошибок
+}
+
+export default function Header({ locale = "en" }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // Определяем активный пункт меню
+  const getActiveIndex = () => {
+    // Убираем локаль из пути (если есть)
+    const pathWithoutLocale = pathname.replace(new RegExp(`^/${locale}`), "") || "/";
+    // Для главной страницы pathWithoutLocale = "/" (после замены локали)
+    // Для других страниц pathWithoutLocale = "/tools", "/convert" и т.д.
+    return menuItems.findIndex((item) => item.path === pathWithoutLocale);
+  };
+
+  const activeIndex = getActiveIndex();
+
+  const handleClick = (path: string) => {
+    // Формируем полный путь с локалью
+    router.push(`/${locale}${path}`);
+  };
 
   return (
     <header className={header}>
@@ -50,16 +72,16 @@ export default function Header() {
           <span className={logoText}>FormatHub</span>
         </div>
 
-        {/* Меню по центру */}
+        {/* Меню */}
         <div className={navMenu}>
           <div className={menuWrapper}>
-            {menuItems.map(({ id, Icon }, index) => {
+            {menuItems.map(({ id, Icon, path }, index) => {
               const isActive = index === activeIndex;
               return (
                 <div
                   key={id}
                   className={menuItem}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => handleClick(path)}
                 >
                   {isActive && <div className={activeIndicator} />}
                   <div className={`${menuIcon} ${isActive ? iconActive : iconInactive}`}>

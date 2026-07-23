@@ -28,7 +28,7 @@
     font-weight: 700;
     font-size: clamp(28px, 4vw, 48px);
     line-height: 1.1;
-    letter-spacing: -1.2px;
+    letter-spacing: normal;
     color: var(--primary-white);
     text-align: center;
     margin: 0;

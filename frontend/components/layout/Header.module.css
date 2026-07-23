@@ -42,7 +42,7 @@
     font-weight: 700;
     font-size: 18px;
     line-height: 28px;
-    letter-spacing: -0.45px;
+    letter-spacing: normal;
     color: var(--primary-white);
     white-space: nowrap;
 }
