@@ -13,9 +13,9 @@ export default function Bio(props: SVGProps<SVGSVGElement>) {
             <path
             d="M9 15L10.5 16.5M13 7L11.5 5.5M14 1C12.202 2.998 11.482 4.995 11.193 6.993M15.5 9.5L16.5 10.5M16 5L13.109 2.109M1 14C7.667 8 14.333 14 21 8M19 8L19.891 8.891M2.109 13.109L3 14M5.5 11.5L6.5 12.5M6 17L8.891 19.891M8 21C9.798 19.002 10.518 17.005 10.807 15.007"
             stroke="white"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             />
         </svg>
     );

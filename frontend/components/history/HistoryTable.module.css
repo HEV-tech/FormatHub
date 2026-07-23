@@ -10,9 +10,11 @@
 
 .header {
     display: grid;
-    grid-template-columns: 28% 15% 15% 22% 20%;
+    grid-template-columns: 4fr 2fr 2fr 3fr 3fr;
+    gap: 16px;
     padding: 16px;
     border-bottom: 1px solid var(--border);
+    background: var(--primary-black);
 }
 
 .headerCell {
@@ -23,6 +25,11 @@
     letter-spacing: 0.6px;
     text-transform: uppercase;
     color: var(--secondary-white);
+}
+
+.headerCellRight {
+    composes: headerCell;
+    text-align: right;
 }
 
 .body {

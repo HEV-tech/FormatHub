@@ -7,7 +7,7 @@ interface HistoryTableProps {
 }
 
 export default function HistoryTable({ items }: HistoryTableProps) {
-    const { table, header, headerCell, body, emptyState, emptyText } = classes;
+    const { table, header, headerCell, headerCellRight, body, emptyState, emptyText } = classes;
 
     return (
         <div className={table}>
@@ -17,7 +17,7 @@ export default function HistoryTable({ items }: HistoryTableProps) {
                 <span className={headerCell}>OPERATION</span>
                 <span className={headerCell}>SIZE</span>
                 <span className={headerCell}>DATE</span>
-                <span className={headerCell}>ACTIONS</span>
+                <span className={headerCellRight}>ACTIONS</span>
             </div>
 
             {/* Тело таблицы */}

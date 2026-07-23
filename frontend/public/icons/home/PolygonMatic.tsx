@@ -13,10 +13,10 @@ export default function PolygonMatic(props: SVGProps<SVGSVGElement>) {
       <path
         d="M10 5.2V3.6L5.5 1L1 3.6V8.80002L5.5 11.4L14.5 6.19922L19 8.79922V13.9992L14.5 16.5992L10 13.9992V12.2992"
         stroke="white"
-        stroke-width="2"
-        stroke-miterlimit="10"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="2"
+        strokeMiterlimit="10"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

@@ -13,9 +13,9 @@ export default function History(props: SVGProps<SVGSVGElement>) {
             <path
             d="M14.71 14.1798L11.61 12.3298C11.07 12.0098 10.63 11.2398 10.63 10.6098V6.50977M21 11C21 16.52 16.52 21 11 21C5.48 21 1 16.52 1 11C1 5.48 5.48 1 11 1C16.52 1 21 5.48 21 11Z"
             stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             />
         </svg>
     );

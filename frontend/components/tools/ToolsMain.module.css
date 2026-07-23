@@ -1,0 +1,107 @@
+/* - - - ToolsMain.module.css - - - */
+
+.main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    flex: 1;
+    min-height: 1197px;
+}
+
+/* ---- Smart Hints ---- */
+.hintsBar {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    width: 100%;
+    height: 56px;
+    border-bottom: 1px dashed var(--border);
+    overflow-x: auto;
+}
+
+.hintIcon {
+    width: 12px;
+    height: 12px;
+    color: var(--secondary-white);
+    flex-shrink: 0;
+}
+
+.hintLabel {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 24px;
+    text-transform: uppercase;
+    color: var(--secondary-white);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.hintsList {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.hintChip {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 3.5px 8px 4.5px;
+    height: 34px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+    white-space: nowrap;
+}
+
+/* ---- Empty State ---- */
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    width: 100%;
+    opacity: 0.4;
+}
+
+.emptyIcon {
+    width: 36px;
+    height: 8px;
+    color: var(--secondary-white);
+    margin-bottom: 16px;
+}
+
+.emptyTitle {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 24px;
+    text-align: center;
+    color: var(--secondary-white);
+    margin: 0 0 4px;
+}
+
+.emptySubtitle {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 24px;
+    text-align: center;
+    color: var(--secondary-white);
+    margin: 0;
+}

@@ -1,14 +1,17 @@
 'use client';
 
+import { use } from 'react';
+
 export default function LayoutLocale({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = use(params);
   return (
-    <div lang={params.locale}>
+    <div lang={locale}>
       {/* App Bar will be added here */}
       <main className="min-h-screen">
         {children}

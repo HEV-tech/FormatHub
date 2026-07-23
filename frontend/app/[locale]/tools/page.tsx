@@ -1,10 +1,19 @@
-'use client';
+import classes from '../page.module.css';
+import localClasses from './page.module.css';
+import Header from '../../../components/layout/Header';
+import Footer from '../../../components/layout/Footer';
+import ToolsSidebar from '../../../components/tools/ToolsSidebar';
+import ToolsMain from '../../../components/tools/ToolsMain';
 
 export default function ToolsPage() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">Tools</h1>
-      {/* Editor components will be added here */}
-    </div>
-  );
+    return (
+        <div className={classes.homeBlack}>
+            <Header />
+            <div className={localClasses.toolsContent}>
+                <ToolsSidebar />
+                <ToolsMain />
+            </div>
+            <Footer />
+        </div>
+    );
 }
