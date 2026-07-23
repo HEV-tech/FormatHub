@@ -1,0 +1,199 @@
+/* - - - RoadmapSection.module.css - - - */
+
+.section {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    width: 100%;
+    border-bottom: 1px dashed var(--border);
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px 24px;
+    gap: 40px;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.headerBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 8px;
+    width: 100%;
+}
+
+.badge {
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--secondary-white);
+    margin: 0;
+}
+
+.sectionTitle {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 16px;
+    width: 100%;
+    position: relative;
+}
+
+.timelineLine {
+    position: absolute;
+    width: 1px;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    background: var(--border);
+}
+
+/* Each item row */
+.itemRow {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    gap: 40px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.itemLeft {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 5px 0;
+    width: 50%;
+}
+
+.itemRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 4px;
+    width: 50%;
+}
+
+.itemRightAlt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 4px;
+    width: 50%;
+}
+
+.itemLeftAlt {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 0;
+    width: 50%;
+}
+
+/* Tag chip */
+.tagChip {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px 16px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+}
+
+.tagChipActive {
+    border-color: var(--primary-white);
+}
+
+.tagChipDim {
+    opacity: 0.6;
+}
+
+/* Content side */
+.itemTitle {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.itemTitleRight {
+    text-align: right;
+}
+
+.itemSubtitle {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.itemSubtitleRight {
+    text-align: right;
+}
+
+/* Content aligned right */
+.rightAlign {
+    align-items: flex-end;
+    text-align: right;
+}
+
+/* Dot */
+.dotActive {
+    position: absolute;
+    width: 13px;
+    height: 12px;
+    left: calc(50% - 6.5px);
+    top: 19px;
+    background: var(--primary-white);
+    border: 4px solid var(--primary-black);
+    border-radius: 8px;
+    z-index: 2;
+}
+
+.dotInactive {
+    position: absolute;
+    width: 13px;
+    height: 12px;
+    left: calc(50% - 6.5px);
+    top: 20px;
+    background: var(--border);
+    border: 4px solid var(--primary-black);
+    border-radius: 8px;
+    z-index: 2;
+}

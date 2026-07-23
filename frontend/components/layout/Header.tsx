@@ -37,7 +37,7 @@ const menuItems = [
   { id: "tools", Icon: Tools, path: "/tools" },
   { id: "convert", Icon: Convert, path: "/convert" },
   { id: "history", Icon: History, path: "/history" },
-  { id: "info", Icon: Info, path: "/info" },
+  { id: "info", Icon: Info, path: "/about" },
 ];
 
 interface HeaderProps {

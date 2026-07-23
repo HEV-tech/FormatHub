@@ -1,0 +1,97 @@
+/* - - - CoreConceptSection.module.css - - - */
+
+.section {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    width: 100%;
+    border-top: 1px dashed var(--border);
+    border-bottom: 1px dashed var(--border);
+}
+
+.container {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 40px 24px;
+    gap: 20px;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.leftColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 72px;
+    gap: 8px;
+    width: 397.33px;
+    min-width: 397.33px;
+}
+
+.badge {
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--secondary-white);
+    margin: 0 0 8px;
+}
+
+.sectionTitle {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.rightColumns {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    gap: 20px;
+    flex: 1;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 16px;
+    flex: 1;
+}
+
+.columnTitle {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 3.99px;
+    width: 100%;
+}
+
+.columnHeading {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.columnText {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}

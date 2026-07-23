@@ -1,0 +1,68 @@
+/* - - - AboutHero.module.css - - - */
+
+.heroSection {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0 24px 40px;
+    gap: 20px;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.heroContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    gap: 15px;
+    width: 100%;
+}
+
+.badge {
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 3.2px;
+    color: var(--secondary-white);
+    margin: 0;
+}
+
+.heroTitleRow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+    max-width: 896px;
+}
+
+.heroTitle {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.heroDescription {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 4px;
+    width: 100%;
+    max-width: 814.67px;
+}
+
+.heroText {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--primary-white);
+    margin: 0;
+}

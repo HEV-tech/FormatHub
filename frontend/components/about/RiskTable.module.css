@@ -1,0 +1,118 @@
+/* - - - RiskTable.module.css - - - */
+
+.section {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    width: 100%;
+    background: var(--secondary-black);
+    border-bottom: 1px dashed var(--border);
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px 24px;
+    gap: 24px;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.badge {
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--secondary-white);
+    margin: 0;
+}
+
+.table {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tableHeader {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+    background: var(--secondary-black);
+    border-bottom: 1px solid var(--border);
+}
+
+.headerCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 24px;
+    flex: 1;
+}
+
+.headerText {
+    font-family: var(--font-family-mono);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 24px;
+    text-transform: uppercase;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.tableBody {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+}
+
+.tableRow {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+    border-top: 1px dashed var(--border);
+}
+
+.tableRow:first-child {
+    border-top: none;
+}
+
+.cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 24px;
+    flex: 1;
+}
+
+.cellNarrow {
+    flex: 0 0 30%;
+}
+
+.cellText {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+}
