@@ -1,0 +1,294 @@
+/* - - - ConversionSettings.module.css - - - */
+
+.settingsPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 300px;
+    min-width: 300px;
+}
+
+/* ---- Source Card ---- */
+.sourceCard {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    gap: 10px;
+    width: 300px;
+    height: 100px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.sourceHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.sourceLabel {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.sourceInput {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    width: 100%;
+    height: 40px;
+    background: var(--primary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--secondary-white);
+}
+
+/* ---- Target Card ---- */
+.targetCard {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 16px;
+    gap: 10px;
+    width: 300px;
+    height: 175px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.targetHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.targetLabel {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--primary-white);
+    margin: 0;
+}
+
+.searchWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    z-index: 11;
+    overflow: visible;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--primary-white);
+    pointer-events: none;
+}
+
+.searchInput {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 10px 10px 10px 42px;
+    width: 100%;
+    height: 42px;
+    background: var(--primary-black);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--primary-white);
+    outline: none;
+    transition: border-radius 0.15s;
+}
+
+.searchInputOpen {
+    border-radius: 24px 24px 0 0;
+    border-bottom-color: transparent;
+}
+
+.searchInputPadding {
+    padding-left: 10px;
+}
+
+.searchInput::placeholder {
+    color: var(--secondary-white);
+}
+
+.formatChips {
+    display: grid;
+    grid-template-columns: repeat(4, 54.5px);
+    grid-auto-rows: 28px;
+    gap: 8px 16px;
+    width: 100%;
+    position: relative;
+}
+
+.formatChip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54.5px;
+    height: 28px;
+    padding: 0;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--secondary-white);
+    box-sizing: border-box;
+}
+
+.formatChip:hover {
+    border-color: var(--secondary-white);
+}
+
+.formatChipActive {
+    background: var(--primary-white);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    color: var(--primary-black);
+    border-color: var(--primary-white);
+}
+
+/* Dropdown — продолжение search, без зазора */
+.formatDropdown {
+    position: absolute;
+    top: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 267px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 136px;
+    overflow-y: auto;
+    background: var(--primary-black);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 24px 24px;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.formatDropdownItem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-family: var(--font-family-mono);
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--secondary-white);
+    flex-shrink: 0;
+}
+
+.formatDropdownItem:hover {
+    border-color: var(--border);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.formatDropdownItemActive {
+    background: var(--primary-white);
+    color: var(--primary-black);
+    border-color: var(--primary-white);
+}
+
+/* ---- Proceed Button ---- */
+.proceedWrapper {
+    position: relative;
+    width: 300px;
+    height: 70px;
+}
+
+.proceedGlow {
+    position: absolute;
+    inset: -8px;
+    border-radius: 28px;
+    filter: blur(8px);
+    opacity: 0.6;
+    z-index: 0;
+    transition: background 0.3s;
+}
+
+.proceedBtn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 32px;
+    width: 300px;
+    height: 70px;
+    background: var(--primary-white);
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+    border-radius: 24px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+.proceedBtn:hover {
+    opacity: 0.9;
+}
+
+.proceedLabel {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--primary-black);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.proceedArrow {
+    width: 11px;
+    height: 19px;
+    flex-shrink: 0;
+    color: #09090B;
+}

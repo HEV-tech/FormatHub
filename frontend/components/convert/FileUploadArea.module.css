@@ -1,0 +1,133 @@
+/* - - - FileUploadArea.module.css - - - */
+
+.uploadArea {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 32px;
+    gap: 20px;
+    width: 100%;
+    height: 400px;
+    background: var(--secondary-black);
+    border: 1px dashed var(--border);
+    border-radius: 24px;
+    transition: border-color 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.uploadArea.dragging {
+    border-color: var(--primary-white);
+    background:
+        radial-gradient(
+            100px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+            rgba(255, 255, 255, 0.25) 0%,
+            rgba(255, 255, 255, 0.08) 30%,
+            transparent 70%
+        ),
+        var(--secondary-black);
+}
+
+.uploadArea.dragging .iconWrapper,
+.uploadArea.dragging .textGroup,
+.uploadArea.dragging .buttonsRow,
+.uploadArea.dragging .hiddenInput {
+    pointer-events: none;
+}
+
+.uploadArea:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.iconWrapper {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.uploadSvg {
+    width: 25px;
+    height: 20px;
+    color: var(--primary-white);
+}
+
+.textGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.heading {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--primary-white);
+    margin: 0;
+    text-align: center;
+}
+
+.subtext {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--primary-white);
+    margin: 0;
+    text-align: center;
+}
+
+.buttonsRow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.uploadBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 12px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+.uploadBtn:hover {
+    border-color: var(--secondary-white);
+}
+
+.uploadBtnIcon {
+    width: 16px;
+    height: 16px;
+    color: var(--primary-white);
+    display: block;
+}
+
+.uploadBtnLabel {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.6px;
+    color: var(--primary-white);
+    white-space: nowrap;
+}
+
+.hiddenInput {
+    display: none;
+}
