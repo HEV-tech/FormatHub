@@ -1,0 +1,62 @@
+/* - - - Convert Page Styles - - - */
+
+.convertContent {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 89px 128px 80px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.canvas {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    gap: 20px;
+    max-width: 1024px;
+    width: 100%;
+}
+
+.titleSection {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 16px;
+    width: 100%;
+    gap: 8px;
+}
+
+.title {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.64px;
+    color: var(--primary-white);
+    margin: 0;
+    text-align: center;
+    width: 100%;
+}
+
+.subtitle {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--primary-white);
+    margin: 0;
+    text-align: center;
+    width: 100%;
+}
+
+.bentoGrid {
+    display: flex;
+    flex-direction: row;
+    gap: 25px;
+    width: 100%;
+    height: 400px;
+}

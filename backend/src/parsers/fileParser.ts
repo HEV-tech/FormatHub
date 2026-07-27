@@ -13,7 +13,7 @@ export class FileParser {
   /**
    * Detect file category based on extension and MIME type
    */
-  static detectCategory(filename: string, mimetype: string): ParsedFile['category'] {
+  static detectCategory(filename: string, _mimetype: string): ParsedFile['category'] {
     const ext = filename.split('.').pop()?.toLowerCase() || '';
     
     const categories: Record<string, ParsedFile['category']> = {

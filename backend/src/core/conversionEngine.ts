@@ -15,11 +15,11 @@ export class ConversionEngine {
    * Actual implementation will be added as converters are developed
    */
   static async convert(
-    inputPath: string,
+    _inputPath: string,
     outputPath: string,
     fromFormat: string,
     toFormat: string,
-    options?: ConversionOptions
+    _options?: ConversionOptions
   ): Promise<{ success: boolean; outputPath: string; duration: number }> {
     const startTime = Date.now();
 
@@ -44,7 +44,7 @@ export class ConversionEngine {
   /**
    * Validate conversion compatibility
    */
-  static validateConversion(fromFormat: string, toFormat: string): { valid: boolean; reason?: string } {
+  static validateConversion(_fromFormat: string, _toFormat: string): { valid: boolean; reason?: string } {
     // Validation logic to be implemented
     return { valid: true };
   }

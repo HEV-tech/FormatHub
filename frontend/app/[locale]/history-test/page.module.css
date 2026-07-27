@@ -1,0 +1,9 @@
+/* - - - History Test Page Styles - - - */
+
+.historyContent {
+    flex: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 113px 40px 80px;
+    width: 100%;
+}

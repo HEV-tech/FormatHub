@@ -35,7 +35,7 @@ const {
 const menuItems = [
   { id: "home", Icon: Home, path: "/" },        // для главной используем "/"
   { id: "tools", Icon: Tools, path: "/tools" },
-  { id: "convert", Icon: Convert, path: "/convert" },
+  { id: "convert", Icon: Convert, path: "/convert-test" },
   { id: "history", Icon: History, path: "/history" },
   { id: "info", Icon: Info, path: "/about" },
 ];

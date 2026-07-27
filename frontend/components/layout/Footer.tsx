@@ -24,7 +24,7 @@ export default function Footer() {
             <span className={versionText}>FormatHub v1.0.0</span>
           </div>
           <div className={copyright}>
-            <span className={footerText}>© 2024 FormatHub Inc.</span>
+            <span className={footerText}>© 2026 FormatHub Inc.</span>
           </div>
         </div>
         <div className={footerRight}>
