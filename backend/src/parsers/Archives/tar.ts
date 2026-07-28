@@ -37,6 +37,12 @@ export class TarParser {
             const header = buf.slice(offset, offset + 512);
             const name = header.subarray(0, 100).toString('utf-8').replace(/\0/g, '');
             if (!name) break;
+            // Skip path traversal entries and absolute paths
+            if (name.includes('..') || name.startsWith('/')) {
+                const sizeHex = header.subarray(124, 136).toString('utf-8').trim().replace(/\0/g, '');
+                offset += 512 + Math.ceil((parseInt(sizeHex, 8) || 0) / 512) * 512;
+                continue;
+            }
             const sizeHex = header.subarray(124, 136).toString('utf-8').trim().replace(/\0/g, '');
             const size = parseInt(sizeHex, 8) || 0;
             const data = buf.slice(offset + 512, offset + 512 + size);

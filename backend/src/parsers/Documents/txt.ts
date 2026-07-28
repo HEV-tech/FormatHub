@@ -4,23 +4,35 @@ import { readFile, writeFile } from 'fs/promises';
  * TextParser — конвертирует между текстовыми форматами.
  * txt ↔ csv ↔ json ↔ html ↔ md ↔ xml ↔ yaml ↔ js ↔ ts ↔ css ↔ py и т.д.
  */
-export class TextParser {
+export class TxtParser {
     static async convert(input: string, output: string, from: string, to: string): Promise<void> {
-        const src = await readFile(input, 'utf-8');
+        let src: string;
+        try {
+            src = await readFile(input, 'utf-8');
+        } catch {
+            // Fallback: read as buffer then decode
+            const buf = await readFile(input);
+            src = buf.toString('utf-8');
+        }
+        console.log(`[TextParser] Read ${src.length} chars from ${input}`);
         const ext = to.toLowerCase();
+        let result: string;
 
         switch (ext) {
-            case 'json':  return writeFile(output, to_json(src, from), 'utf-8');
-            case 'csv':   return writeFile(output, to_csv(src, from), 'utf-8');
-            case 'html':  return writeFile(output, to_html(src, from), 'utf-8');
-            case 'md':    return writeFile(output, to_markdown(src, from), 'utf-8');
+            case 'json':  result = to_json(src, from); break;
+            case 'csv':   result = to_csv(src, from); break;
+            case 'html':  result = to_html(src, from); break;
+            case 'md':    result = to_markdown(src, from); break;
             case 'txt':
-            case 'text':  return writeFile(output, stripTags(src), 'utf-8');
+            case 'text':  result = stripTags(src); break;
             case 'yaml':
-            case 'yml':   return writeFile(output, to_yaml(src, from), 'utf-8');
-            case 'xml':   return writeFile(output, to_xml(src, from), 'utf-8');
-            default:      return writeFile(output, src, 'utf-8');
+            case 'yml':   result = to_yaml(src, from); break;
+            case 'xml':   result = to_xml(src, from); break;
+            default:      result = src; break;
         }
+
+        console.log(`[TextParser] Output ${result.length} chars → ${output}`);
+        await writeFile(output, result, 'utf-8');
     }
 }
 

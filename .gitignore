@@ -71,3 +71,7 @@ coverage/
 *.key
 .tmp/
 tmp/
+
+# ---------- Ai ------------
+.claude
+CLAUDE.md

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode, SVGProps } from 'react';
+import type { ReactNode } from 'react';
 import ToolActionStrip from './ToolActionStrip';
 import {
     IconCompress,

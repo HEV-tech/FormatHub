@@ -1,11 +1,11 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 
 export function useConversion() {
   const [progress, setProgress] = useState(0);
   const [isConverting, setIsConverting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const convert = useCallback(async (fileId: string, targetFormat: string) => {
+  const convert = useCallback(async (_fileId: string, _targetFormat: string) => {
     setIsConverting(true);
     setError(null);
     setProgress(0);

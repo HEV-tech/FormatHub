@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import classes from '../page.module.css';
 import localClasses from './page.module.css';
 import Header from '../../../components/layout/Header';
@@ -25,8 +25,21 @@ export default function ConvertTestPage() {
     const [statusText, setStatusText] = useState('');
     const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
     const [downloadName, setDownloadName] = useState<string | null>(null);
-    const [, setJobId] = useState<string | null>(null);
+    // jobId is tracked via convData.jobId closure in handleProceed — no state needed
     const [errorMsg, setErrorMsg] = useState('');
+    const wsRef = useRef<WebSocket | null>(null);
+    const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const doneRef = useRef(false);
+
+    // H1: cleanup WS, timer, and polling interval on unmount
+    useEffect(() => {
+        return () => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) wsRef.current.close();
+            if (fallbackTimerRef.current) clearTimeout(fallbackTimerRef.current);
+            if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+        };
+    }, []);
 
     const log = (stage: string, msg: string) => {
         console.log(`[convert-test] [${stage}] ${msg}`);
@@ -55,6 +68,7 @@ export default function ConvertTestPage() {
 
     const handleProceed = async () => {
         if (!selectedFile || !selectedFormat) return;
+        doneRef.current = false;
 
         setStep('converting');
         setProgress(0);
@@ -66,11 +80,10 @@ export default function ConvertTestPage() {
             const formData = new FormData();
             if (selectedFileData) {
                 formData.append('file', selectedFileData);
-            } else if (selectedFile) {
-                const blob = new Blob([''], { type: selectedFile.type });
-                formData.append('file', blob, selectedFile.name);
             } else {
-                throw new Error('No file data available');
+                throw new Error(
+                    'File data not available — please re-select the file using "From Device" or drag-and-drop',
+                );
             }
 
             let resp: Response;
@@ -115,13 +128,15 @@ export default function ConvertTestPage() {
                 throw new Error(convData.error || 'Conversion job not created');
             }
 
-            setJobId(convData.jobId);
+            // jobId available as convData.jobId
 
             // Stage 3: WebSocket progress
             setStatusText('Converting...');
-            const wsUrl = WS;
-            log('ws-connect', `connecting to ${wsUrl}`);
-            const ws = new WebSocket(wsUrl);
+            log('ws-connect', `connecting to ${WS}`);
+            const ws = new WebSocket(WS);
+            wsRef.current = ws;
+
+            const markDone = () => { doneRef.current = true; };
 
             ws.onopen = () => {
                 log('ws-open', 'connected');
@@ -129,19 +144,20 @@ export default function ConvertTestPage() {
             };
 
             ws.onmessage = (e) => {
+                if (doneRef.current) return; // H2: ignore after terminal state
                 try {
                     const msg = JSON.parse(e.data);
                     log('ws-message', JSON.stringify({ status: msg.status, progress: msg.progress, error: msg.error }));
                     if (msg.jobId === convData.jobId) {
                         setProgress(msg.progress || 0);
                         if (msg.status === 'completed') {
+                            markDone();
                             setProgress(100);
                             setStatusText('Done!');
                             setStep('done');
                             const dUrl = `${API}/download/${convData.jobId}`;
                             setDownloadUrl(dUrl);
                             setDownloadName(uploadData.filename || selectedFile.name);
-                            // Save to history
                             fetch(`${API}/history`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
@@ -156,6 +172,7 @@ export default function ConvertTestPage() {
                             }).catch(() => {});
                             ws.close();
                         } else if (msg.status === 'failed') {
+                            markDone();
                             setStep('error');
                             setErrorMsg(msg.error || 'Conversion failed on server');
                             ws.close();
@@ -170,16 +187,20 @@ export default function ConvertTestPage() {
 
             ws.onerror = () => {
                 log('ws-error', 'WebSocket connection failed, falling back to polling');
+                markDone();
                 pollJobStatus(convData.jobId);
             };
 
             ws.onclose = () => {
                 log('ws-close', 'connection closed');
+                wsRef.current = null;
             };
 
-            // Timeout — if WS never completes, fallback after 10s
-            setTimeout(() => {
-                if (ws.readyState !== WebSocket.CLOSED) {
+            // H2: clear fallback if WS completes, clear WS if fallback fires
+            fallbackTimerRef.current = setTimeout(() => {
+                if (!doneRef.current && ws.readyState !== WebSocket.CLOSED) {
+                    markDone();
+                    ws.close();
                     pollJobStatus(convData.jobId);
                 }
             }, 10000);
@@ -195,6 +216,7 @@ export default function ConvertTestPage() {
     const pollJobStatus = async (jId: string) => {
         log('poll', `starting poll for ${jId}`);
         const interval = setInterval(async () => {
+            if (doneRef.current) { clearInterval(interval); return; }
             try {
                 const resp = await fetch(`${API}/job/${jId}`);
                 if (!resp.ok) {
@@ -204,6 +226,7 @@ export default function ConvertTestPage() {
                 log('poll-status', `progress=${data.progress} status=${data.status}`);
                 setProgress(data.progress || 0);
                 if (data.status === 'completed') {
+                    doneRef.current = true;
                     setStep('done');
                     setProgress(100);
                     setStatusText('Done!');
@@ -211,6 +234,7 @@ export default function ConvertTestPage() {
                     setDownloadName(data.fileName || null);
                     clearInterval(interval);
                 } else if (data.status === 'failed') {
+                    doneRef.current = true;
                     setStep('error');
                     setErrorMsg(data.error || 'Conversion failed');
                     clearInterval(interval);
@@ -218,15 +242,22 @@ export default function ConvertTestPage() {
                     setStatusText(data.message || `Converting... ${data.progress}%`);
                 }
             } catch (err: any) {
+                doneRef.current = true;
                 log('poll-error', err.message);
                 clearInterval(interval);
                 setStep('error');
                 setErrorMsg(`Polling failed: ${err.message}`);
             }
         }, 500);
+        pollIntervalRef.current = interval;
     };
 
     const handleReset = useCallback(() => {
+        // H1: cleanup WS and timers on reset
+        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) wsRef.current.close();
+        if (fallbackTimerRef.current) clearTimeout(fallbackTimerRef.current);
+        if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+        doneRef.current = true;
         setSelectedFile(null);
         setSelectedFileData(null);
         setSelectedFormat('');
@@ -235,7 +266,6 @@ export default function ConvertTestPage() {
         setStatusText('');
         setDownloadUrl(null);
         setDownloadName(null);
-        setJobId(null);
         setErrorMsg('');
     }, []);
 

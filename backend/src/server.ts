@@ -7,7 +7,7 @@ import multer from 'multer';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { readdir, unlink } from 'fs/promises';
+import { readdir, unlink, mkdir, stat } from 'fs/promises';
 import { convert } from './parsers/index.js';
 
 dotenv.config({ path: '.env.local' });
@@ -19,12 +19,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '../uploads');
 const outputDir = process.env.OUTPUT_DIR || path.join(__dirname, '../outputs');
 
-app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
-
-// Fix: ensure JSON bodies are parsed with UTF-8
+app.use(cors({
+    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    methods: ['GET', 'POST', 'DELETE'],
+}));
 app.use(express.json({ limit: '50mb', type: ['application/json', 'text/json'] }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Decode UTF-8 filenames in JSON bodies (Windows fix)
 app.use((req: any, _res: any, next: any) => {
@@ -40,7 +40,6 @@ app.use((req: any, _res: any, next: any) => {
 });
 
 // Ensure directories exist
-import { mkdir } from 'fs/promises';
 (async () => {
     try { await mkdir(uploadDir, { recursive: true }); } catch { /* ok */ }
     try { await mkdir(outputDir, { recursive: true }); } catch { /* ok */ }
@@ -67,8 +66,23 @@ interface Job {
     progress: number;
     error?: string;
     outputPath?: string;
+    createdAt: number;
 }
 const jobs = new Map<string, Job>();
+const MAX_JOBS = 1000;
+// --- History registry ---
+interface HistoryRecord {
+    id: string;
+    fileName: string;
+    sourceFormat: string;
+    targetFormat: string;
+    size: number;
+    date: string;
+    status: 'success' | 'error';
+    errorMessage?: string;
+    downloadUrl?: string;
+}
+const historyRecords: HistoryRecord[] = [];
 const wsClients = new Map<string, Set<WebSocket>>();
 
 function broadcast(jobId: string) {
@@ -89,42 +103,71 @@ function scheduleBroadcast(jobId: string) {
 
 // --- Routes ---
 app.get('/health', (_req: Request, res: Response) => {
-    res.json({ status: 'ok', parsers: 'text csv json xml markdown tar image audio' });
+    res.json({ status: 'ok', parsers: 'txt csv json xml md yaml ini pdf docx xlsx pptx zip tar gz bmp ppm pgm pbm jpeg png webp gif tiff heic avif raw wav mp3 ogg flac mp4 avi mov mkv rtf odt srt vtt ass scc epub mobi fb2 iso img dmg svg ai eps dwg dxf stl obj fbx glb' });
 });
 
 app.post('/upload', upload.single('file'), (req: Request, res: Response) => {
     if (!req.file) { res.status(400).json({ error: 'No file uploaded' }); return; }
+    if (req.file.size === 0) {
+        // Remove the empty file immediately
+        unlink(req.file!.path).catch(() => {});
+        res.status(400).json({ error: 'Uploaded file is empty (0 bytes)' });
+        return;
+    }
     res.json({ success: true, fileId: req.file.filename, filename: req.file.originalname, size: req.file.size });
 });
 
 app.post('/convert', async (req: Request, res: Response) => {
     const { fileId, targetFormat, originalFilename } = req.body;
+    console.log(`[convert] Request: fileId=${fileId} targetFormat=${targetFormat} originalFilename=${originalFilename}`);
     if (!fileId || !targetFormat) { res.status(400).json({ error: 'fileId and targetFormat required' }); return; }
 
+    // C1: prevent path traversal
+    const resolvedInput = path.resolve(uploadDir, path.basename(fileId));
+    if (!resolvedInput.startsWith(path.resolve(uploadDir))) {
+        res.status(400).json({ error: 'Invalid fileId' });
+        return;
+    }
+    const inputPath = resolvedInput;
     const jobId = `job-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const inputPath = path.join(uploadDir, fileId);
-    const ext = fileId.split('.').pop() || '';
+    const ext = path.basename(fileId).split('.').pop() || '';
 
-    // Use original filename if available, but sanitize non-ASCII
-    const rawBase = originalFilename
-        ? originalFilename.replace(/\.[^.]+$/, '')
-        : fileId.replace(/\.[^.]+$/, '');
-    // If baseName contains non-ASCII chars, fall back to fileId
+    // C2: strip path separators from originalFilename to prevent path traversal
+    const safeOrigName = originalFilename
+        ? originalFilename.replace(/[/\\]/g, '_').replace(/\.\./g, '')
+        : '';
+    const rawBase = safeOrigName
+        ? safeOrigName.replace(/\.[^.]+$/, '')
+        : path.basename(fileId).replace(/\.[^.]+$/, '');
     const hasAscii = /^[\x20-\x7E]+$/.test(rawBase);
-    const baseName = hasAscii ? rawBase : fileId.replace(/\.[^.]+$/, '');
-    const outName = `${baseName}.${targetFormat}`;
-    const outputPath = path.join(outputDir, outName);
+    const baseName = hasAscii ? rawBase : path.basename(fileId).replace(/\.[^.]+$/, '');
+    const outName = `${baseName}.${targetFormat}`.toLowerCase();
+    const resolvedOutput = path.resolve(outputDir, outName);
+    if (!resolvedOutput.startsWith(path.resolve(outputDir))) {
+        res.status(400).json({ error: 'Invalid target filename' });
+        return;
+    }
+    const outputPath = resolvedOutput;
 
-    console.log(`[convert] jobId=${jobId} input=${inputPath} output=${outputPath}`);
+    // Validate targetFormat against known formats
+    const knownFormats = ['txt','csv','json','xml','yaml','yml','md','html','htm','xhtml','shtml','xht','js','mjs','cjs','ts','tsx','jsx','css','scss','less','sass','styl','py','rb','go','rs','java','cpp','c','h','hpp','svg','sql','sh','bash','zsh','php','pl','lua','r','toml','ini','cfg','conf','log','env','tex','latex','tar','gz','zip','rar','7z','bz2','xz','z','bmp','ppm','pgm','pbm','wav','pcm','raw','mp3','ogg','flac','aac','m4a','wma','aiff','mp4','avi','mov','mkv','webm','wmv','flv','3gp','jpg','jpeg','png','webp','gif','tiff','tif','avif','heic','heif','pdf','doc','docx','odt','rtf','wpd','wps','tsv','xlsx','xls','ods','xlsm','xltx','xltm','pptx','ppt','ppsx','pps','odp','key','otp','sxi','ai','eps','cdr','emf','wmf','cgm','hpgl','stl','obj','fbx','glb','3mf','blend','gcode','dwg','dxf','step','iges','stp','igs','sldprt','sldasm','iso','img','dmg','bin','cue','nrg','mds','mdf','epub','mobi','azw3','fb2','azw','prc','snb','oeb','srt','vtt','ass','ssa','ttml','dfxp','scc','json5','topojson'];
+    if (!knownFormats.includes(targetFormat.toLowerCase())) {
+        res.status(400).json({ error: 'Unsupported target format' });
+        return;
+    }
 
-    const job: Job = { id: jobId, fileId, fileName: outName, targetFormat, status: 'pending', progress: 0 };
+    console.log(`[convert] jobId=${jobId} fileId=${fileId} targetFormat=${targetFormat}`);
+
+    if (jobs.size >= MAX_JOBS) {
+        res.status(429).json({ error: 'Too many active jobs' });
+        return;
+    }
+    const job: Job = { id: jobId, fileId, fileName: outName, targetFormat, status: 'pending', progress: 0, createdAt: Date.now() };
     jobs.set(jobId, job);
 
     // Run async
     (async () => {
         try {
-            const fs = await import('fs/promises');
-
             // Stage 1: validate input
             job.status = 'processing';
             job.progress = 5;
@@ -133,10 +176,16 @@ app.post('/convert', async (req: Request, res: Response) => {
 
             let inputStats;
             try {
-                inputStats = await fs.stat(inputPath);
+                inputStats = await stat(inputPath);
+                if (inputStats.size === 0) throw new Error('Source file is empty (0 bytes)');
                 console.log(`[convert:${jobId}] Input OK: ${inputStats.size} bytes`);
-            } catch {
-                throw new Error(`Input file not found: ${inputPath}`);
+            } catch (e: any) {
+                // H7: don't leak server paths to client
+                const msg = (e as Error).message === 'Source file is empty (0 bytes)'
+                    ? 'Source file is empty (0 bytes)'
+                    : 'Source file not found';
+                console.error(`[convert:${jobId}] Input error:`, (e as Error).message, `path=${inputPath}`);
+                throw new Error(msg);
             }
 
             // Stage 2: parse/convert
@@ -145,11 +194,13 @@ app.post('/convert', async (req: Request, res: Response) => {
             console.log(`[convert:${jobId}] Stage 2/4 - Convert ${ext} → ${targetFormat}`);
 
             try {
+                console.log(`[convert:${jobId}] Input path: "${inputPath}"`);
+                console.log(`[convert:${jobId}] Output path: "${outputPath}"`);
                 await convert(inputPath, outputPath, ext, targetFormat);
                 console.log(`[convert:${jobId}] Conversion done`);
             } catch (err: any) {
                 console.error(`[convert:${jobId}] Parser error:`, err.message);
-                throw new Error(`Conversion failed (${ext}→${targetFormat}): ${err.message}`);
+                throw new Error(`Conversion failed (${ext}→${targetFormat})`);
             }
 
             // Stage 3: verify output
@@ -159,9 +210,9 @@ app.post('/convert', async (req: Request, res: Response) => {
 
             let outputStats;
             try {
-                outputStats = await fs.stat(outputPath);
+                outputStats = await stat(outputPath);
             } catch {
-                throw new Error(`Output file not created: ${outputPath}`);
+                throw new Error('Output file not created');
             }
 
             if (outputStats.size === 0) {
@@ -198,7 +249,11 @@ app.get('/download/:jobId', (req: Request, res: Response) => {
     if (!job || job.status !== 'completed' || !job.outputPath) {
         res.status(404).json({ error: 'File not ready' }); return;
     }
+    // C2: validate download path stays within outputDir
     const filePath = path.resolve(outputDir, job.outputPath);
+    if (!filePath.startsWith(path.resolve(outputDir))) {
+        res.status(403).json({ error: 'Access denied' }); return;
+    }
     const downloadName = job.fileName || path.basename(job.outputPath);
     console.log(`[download] jobId=${req.params.jobId} path=${filePath} name=${downloadName}`);
     // Use only filename*=UTF-8 for non-ASCII names, filename= for ASCII fallback
@@ -216,7 +271,7 @@ app.get('/download/:jobId', (req: Request, res: Response) => {
 });
 
 app.get('/formats', (_req: Request, res: Response) => {
-    res.json({ formats: ['txt','csv','json','xml','yaml','md','html','htm','js','ts','css','py','rb','go','rs','java','cpp','c','h','svg','sql','sh','toml','ini','cfg','log','tsv'] });
+    res.json({ formats: ['txt','csv','json','xml','yaml','yml','md','html','htm','xhtml','shtml','xht','js','mjs','cjs','ts','tsx','jsx','css','scss','less','sass','styl','py','rb','go','rs','java','cpp','c','h','hpp','svg','sql','sh','bash','zsh','php','pl','lua','r','toml','ini','cfg','conf','log','env','tex','latex','tar','gz','zip','rar','7z','bz2','xz','z','bmp','ppm','pgm','pbm','wav','pcm','raw','mp3','ogg','flac','aac','m4a','wma','aiff','mp4','avi','mov','mkv','webm','wmv','flv','3gp','jpg','jpeg','png','webp','gif','tiff','tif','avif','heic','heif','pdf','doc','docx','odt','rtf','wpd','wps','tsv','xlsx','xls','ods','xlsm','xltx','xltm','pptx','ppt','ppsx','pps','odp','key','otp','sxi','ai','eps','cdr','emf','wmf','cgm','hpgl','stl','obj','fbx','glb','3mf','blend','gcode','dwg','dxf','step','iges','stp','igs','sldprt','sldasm','iso','img','dmg','bin','cue','nrg','mds','mdf','epub','mobi','azw3','fb2','azw','prc','snb','oeb','srt','vtt','ass','ssa','ttml','dfxp','scc','json5','topojson'] });
 });
 
 // --- History ---
@@ -226,16 +281,26 @@ app.get('/history', (_req: Request, res: Response) => {
 
 app.post('/history', (req: Request, res: Response) => {
     const { fileName, sourceFormat, targetFormat, size, status, errorMessage, downloadUrl } = req.body;
+    // Validate required fields
+    if (!fileName || !targetFormat || typeof size !== 'number') {
+        res.status(400).json({ error: 'fileName, targetFormat, and numeric size are required' });
+        return;
+    }
+    // Validate status is one of allowed values
+    const validStatuses = ['success', 'error'];
+    const safeStatus = validStatuses.includes(status) ? status : 'success';
+    // Sanitize — strip path separators from fileName
+    const safeFileName = String(fileName).replace(/[/\\]/g, '_').slice(0, 255);
     const record: HistoryRecord = {
         id: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        fileName: fileName || 'unknown',
-        sourceFormat: sourceFormat || '',
-        targetFormat: targetFormat || '',
-        size: size || 0,
+        fileName: safeFileName,
+        sourceFormat: String(sourceFormat).slice(0, 16),
+        targetFormat: String(targetFormat).slice(0, 16),
+        size: Math.max(0, Math.min(size, 10 * 1024 * 1024 * 1024)),
         date: new Date().toISOString(),
-        status: status || 'success',
-        errorMessage,
-        downloadUrl,
+        status: safeStatus as 'success' | 'error',
+        errorMessage: errorMessage ? String(errorMessage).slice(0, 1000) : undefined,
+        downloadUrl: downloadUrl ? String(downloadUrl).slice(0, 500) : undefined,
     };
     historyRecords.unshift(record); // newest first
     if (historyRecords.length > 100) historyRecords.pop(); // limit to 100
@@ -249,7 +314,19 @@ app.delete('/history', (_req: Request, res: Response) => {
 
 // --- WebSocket ---
 const server = createServer(app);
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({
+    server,
+    verifyClient: (info, cb) => {
+        const origin = info.origin || info.req.headers.origin || '';
+        const allowed = process.env.CORS_ORIGIN || 'http://localhost:3000';
+        // Exact origin match to prevent bypass like http://localhost:3000.evil.com
+        if (!origin || origin === allowed) {
+            cb(true);
+        } else {
+            cb(false, 403, 'Forbidden');
+        }
+    },
+});
 
 wss.on('connection', (ws: WebSocket) => {
     ws.on('message', (data: string) => {
@@ -268,27 +345,30 @@ wss.on('connection', (ws: WebSocket) => {
     });
 
     ws.on('close', () => {
-        for (const [, clients] of wsClients) clients.delete(ws);
+        for (const [jobId, clients] of wsClients) {
+            clients.delete(ws);
+            if (clients.size === 0) wsClients.delete(jobId);
+        }
     });
 });
 
-// --- Cleanup old files (every 30 min) ---
+// --- Cleanup old files and jobs (every 30 min) ---
 setInterval(async () => {
     const cutoff = Date.now() - 30 * 60 * 1000;
     for (const [id, job] of jobs) {
-        if (job.status === 'completed' || job.status === 'failed') {
+        if ((job.status === 'completed' || job.status === 'failed') && job.createdAt < cutoff) {
             if (job.outputPath) {
                 try { await unlink(path.join(outputDir, job.outputPath)); } catch { /* */ }
             }
             jobs.delete(id);
         }
     }
-    // Also clean uploads
+    // Clean old uploads
     try {
         const files = await readdir(uploadDir);
         for (const f of files) {
             const fp = path.join(uploadDir, f);
-            const st = await import('fs/promises').then((m) => m.stat(fp));
+            const st = await stat(fp);
             if (st.mtimeMs < cutoff) await unlink(fp).catch(() => {});
         }
     } catch { /* */ }

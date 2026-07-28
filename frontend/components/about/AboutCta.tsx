@@ -1,5 +1,3 @@
-'use client';
-
 import classes from './AboutCta.module.css';
 
 export default function AboutCta() {
@@ -26,10 +24,10 @@ export default function AboutCta() {
             </p>
             <div className={buttonsRow}>
                 <button className={buttonPrimary} type="button">
-                    VIEW ON GITHUB
+                    View on GitHub
                 </button>
                 <button className={buttonSecondary} type="button">
-                    READ THE DOCS
+                    Read the Docs
                 </button>
             </div>
         </section>

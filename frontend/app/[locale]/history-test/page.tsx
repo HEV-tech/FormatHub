@@ -18,7 +18,7 @@ function formatSize(bytes: number): string {
 }
 
 function formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('ru-RU', {
+    return new Date(iso).toLocaleString('en', {
         month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
     });
 }
@@ -32,7 +32,9 @@ export default function HistoryTestPage() {
     const fetchHistory = async () => {
         try {
             const resp = await fetch(`${API}/history`);
+            if (!resp.ok) throw new Error(`History fetch failed (${resp.status})`);
             const data = await resp.json();
+            if (!Array.isArray(data)) throw new Error('Invalid history data');
             const items: HistoryItem[] = data.map((r: any) => ({
                 id: r.id,
                 fileName: r.fileName,

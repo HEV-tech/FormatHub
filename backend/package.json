@@ -5,7 +5,7 @@
   "main": "dist/server.js",
   "type": "module",
   "scripts": {
-    "dev": "cross-env NODE_ENV=development ts-node --esm src/server.ts",
+    "dev": "cross-env NODE_ENV=development tsx src/server.ts",
     "build": "tsc",
     "start": "cross-env NODE_ENV=production node dist/server.js",
     "clean": "rimraf dist"
@@ -21,22 +21,31 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.20.0",
-    "ws": "^8.17.0",
-    "dotenv": "^16.4.5",
+    "archiver": "^8.0.0",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.20.0",
+    "ffmpeg-static": "^5.3.0",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.12.0",
     "multer": "^2.0.0",
-    "uuid": "^14.0.1"
+    "pdf-lib": "^1.17.1",
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.3",
+    "uuid": "^14.0.1",
+    "ws": "^8.17.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "typescript": "^5.6.2",
-    "ts-node": "^10.9.2",
-    "@types/node": "^20.14.1",
+    "@types/archiver": "^8.0.0",
     "@types/express": "^4.17.21",
-    "@types/ws": "^8.5.10",
     "@types/multer": "^2.0.0",
-    "tsx": "^4.14.1",
+    "@types/node": "^20.19.43",
+    "@types/ws": "^8.5.10",
     "cross-env": "^7.0.3",
-    "rimraf": "^5.0.1"
+    "rimraf": "^5.0.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.14.1",
+    "typescript": "^5.6.2"
   }
 }

@@ -48,7 +48,7 @@ export default function ToolActionStrip({
                     }`}
                     type="button"
                 >
-                    LAUNCH TOOL
+                    Launch Tool
                 </button>
             </div>
         </div>

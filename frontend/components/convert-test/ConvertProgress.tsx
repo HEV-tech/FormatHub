@@ -28,7 +28,15 @@ export default function ConvertProgress({
     return (
         <div className={wrapper}>
             <div className={barTrack}>
-                <div className={barFill} style={{ width: `${Math.min(progress, 100)}%` }} />
+                <div
+                    className={barFill}
+                    style={{ width: `${Math.min(progress, 100)}%` }}
+                    role="progressbar"
+                    aria-valuenow={Math.min(progress, 100)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Conversion progress"
+                />
             </div>
 
             {step === 'converting' && <p className={st}>{statusText || 'Converting...'}</p>}

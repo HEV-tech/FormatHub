@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'fs/promises';
 /**
  * MarkdownParser — MD ↔ HTML ↔ TXT
  */
-export class MarkdownParser {
+export class MdParser {
     static async convert(input: string, output: string, _from: string, to: string): Promise<void> {
         const src = await readFile(input, 'utf-8');
         const ext = to.toLowerCase();
