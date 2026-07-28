@@ -13,6 +13,10 @@ export class MdParser {
             case 'htm':  return writeFile(output, mdToHtml(src), 'utf-8');
             case 'txt':  return writeFile(output, stripMd(src), 'utf-8');
             case 'json': return writeFile(output, JSON.stringify({ markdown: src }, null, 2), 'utf-8');
+            case 'pdf': {
+                const { createTextPdf } = await import('../pdf-helper.js');
+                return createTextPdf(src, output);
+            }
             default:     return writeFile(output, src, 'utf-8');
         }
     }

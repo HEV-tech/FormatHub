@@ -1,9 +1,27 @@
 import { readFile, writeFile } from 'fs/promises';
+import sharp from 'sharp';
 
 export class BmpParser {
     static async convert(input: string, output: string, _from: string, to: string): Promise<void> {
-        const { pixels, width, height, channels } = await BmpParser.readBmp(input);
         const ext = to.toLowerCase();
+        // For sharp-supported formats (use sharp to convert raw pixel data)
+        if (['png', 'jpg', 'jpeg', 'tiff', 'tif', 'gif', 'webp', 'avif', 'heic'].includes(ext)) {
+            const { pixels, width, height } = await BmpParser.readBmp(input);
+            const rawBuf = Buffer.from(pixels);
+            const pipeline = sharp(rawBuf, { raw: { width, height, channels: 3 } });
+            switch (ext) {
+                case 'jpg': case 'jpeg': pipeline.jpeg({ quality: 90 }); break;
+                case 'png': pipeline.png(); break;
+                case 'webp': pipeline.webp({ quality: 90 }); break;
+                case 'gif': pipeline.gif(); break;
+                case 'tiff': case 'tif': pipeline.tiff(); break;
+                case 'avif': pipeline.avif({ quality: 70 }); break;
+                default: pipeline.png(); break;
+            }
+            await writeFile(output, await pipeline.toBuffer());
+            return;
+        }
+        const { pixels, width, height, channels } = await BmpParser.readBmp(input);
         switch (ext) {
             case 'ppm': return writeFile(output, BmpParser.writePpm(pixels, width, height), 'utf-8');
             case 'pgm': return writeFile(output, BmpParser.writePgm(pixels, width, height), 'utf-8');

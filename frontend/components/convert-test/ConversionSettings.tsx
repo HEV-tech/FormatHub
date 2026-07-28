@@ -146,26 +146,28 @@ function getFormatGradientVar(fmt: string): string | null {
 
 /* Маппинг: формат-источник → доступные форматы назначения (от популярных к менее) */
 const conversionMap: Record<string, string[]> = {
-    // Изображения
-    jpg:  ['PNG', 'WEBP', 'AVIF', 'HEIC', 'GIF', 'BMP', 'TIFF', 'SVG'],
-    jpeg: ['PNG', 'WEBP', 'AVIF', 'HEIC', 'GIF', 'BMP', 'TIFF', 'SVG'],
-    png:  ['JPG', 'WEBP', 'AVIF', 'HEIC', 'GIF', 'BMP', 'TIFF', 'SVG'],
-    webp: ['JPG', 'PNG', 'AVIF', 'HEIC', 'GIF', 'BMP', 'TIFF', 'PDF'],
-    gif:  ['JPG', 'PNG', 'WEBP', 'AVIF', 'BMP', 'TIFF', 'SVG', 'PDF'],
-    bmp:  ['JPG', 'PNG', 'WEBP', 'AVIF', 'HEIC', 'GIF', 'TIFF', 'SVG'],
-    tiff: ['JPG', 'PNG', 'WEBP', 'AVIF', 'HEIC', 'GIF', 'BMP', 'PDF'],
-    tif:  ['JPG', 'PNG', 'WEBP', 'AVIF', 'HEIC', 'GIF', 'BMP', 'PDF'],
-    svg:  ['PNG', 'JPG', 'WEBP', 'AVIF', 'GIF', 'BMP', 'TIFF', 'PDF'],
-    ico:  ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP', 'TIFF', 'SVG', 'PDF'],
-    // Видео
-    mp4:  ['MOV', 'AVI', 'MKV', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3'],
-    mov:  ['MP4', 'AVI', 'MKV', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3'],
-    avi:  ['MP4', 'MOV', 'MKV', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3'],
-    mkv:  ['MP4', 'MOV', 'AVI', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3'],
-    webm: ['MP4', 'MOV', 'AVI', 'MKV', 'WMV', 'FLV', 'GIF', 'MP3'],
-    wmv:  ['MP4', 'MOV', 'AVI', 'MKV', 'WEBM', 'FLV', 'GIF', 'MP3'],
-    flv:  ['MP4', 'MOV', 'AVI', 'MKV', 'WEBM', 'WMV', 'GIF', 'MP3'],
-    // Аудио
+    // Изображения (SharpParser: jpg/png/webp/gif/tiff/avif/pdf + BmpParser: ppm/pgm/pbm/png/jpg)
+    jpg:  ['PNG', 'WEBP', 'AVIF', 'GIF', 'TIFF', 'PDF'],
+    jpeg: ['PNG', 'WEBP', 'AVIF', 'GIF', 'TIFF', 'PDF'],
+    png:  ['JPG', 'WEBP', 'AVIF', 'GIF', 'TIFF', 'PDF'],
+    webp: ['JPG', 'PNG', 'AVIF', 'GIF', 'TIFF', 'PDF'],
+    gif:  ['JPG', 'PNG', 'WEBP', 'AVIF', 'TIFF', 'PDF'],
+    bmp:  ['PNG', 'JPG', 'PPM', 'PGM', 'PBM', 'TXT', 'JSON'],
+    tiff: ['JPG', 'PNG', 'WEBP', 'AVIF', 'GIF', 'PDF'],
+    tif:  ['JPG', 'PNG', 'WEBP', 'AVIF', 'GIF', 'PDF'],
+    // Вектор (TxtParser: текстовые форматы + PDF)
+    svg:  ['JSON', 'CSV', 'HTML', 'MD', 'TXT', 'YAML', 'XML', 'PDF'],
+    ai:   ['JSON', 'CSV', 'HTML', 'MD', 'TXT', 'YAML', 'XML', 'PDF'],
+    eps:  ['JSON', 'CSV', 'HTML', 'MD', 'TXT', 'YAML', 'XML', 'PDF'],
+    // Видео (FfmpegVideoParser: форматы + GIF + MP3 + PNG/JPG фреймы)
+    mp4:  ['MOV', 'AVI', 'MKV', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    mov:  ['MP4', 'AVI', 'MKV', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    avi:  ['MP4', 'MOV', 'MKV', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    mkv:  ['MP4', 'MOV', 'AVI', 'WEBM', 'WMV', 'FLV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    webm: ['MP4', 'MOV', 'AVI', 'MKV', 'WMV', 'FLV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    wmv:  ['MP4', 'MOV', 'AVI', 'MKV', 'WEBM', 'FLV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    flv:  ['MP4', 'MOV', 'AVI', 'MKV', 'WEBM', 'WMV', 'GIF', 'MP3', 'PNG', 'JPG'],
+    // Аудио (FfmpegAudioParser)
     mp3:  ['WAV', 'OGG', 'FLAC', 'AAC', 'M4A', 'WMA', 'OPUS', 'AIFF'],
     wav:  ['MP3', 'OGG', 'FLAC', 'AAC', 'M4A', 'WMA', 'OPUS', 'AIFF'],
     ogg:  ['MP3', 'WAV', 'FLAC', 'AAC', 'M4A', 'WMA', 'OPUS', 'AIFF'],
@@ -175,36 +177,39 @@ const conversionMap: Record<string, string[]> = {
     wma:  ['MP3', 'WAV', 'OGG', 'FLAC', 'AAC', 'M4A', 'OPUS', 'AIFF'],
     opus: ['MP3', 'WAV', 'OGG', 'FLAC', 'AAC', 'M4A', 'WMA', 'AIFF'],
     aiff: ['MP3', 'WAV', 'OGG', 'FLAC', 'AAC', 'M4A', 'WMA', 'OPUS'],
-    // Документы
-    pdf:  ['DOCX', 'TXT', 'JPG', 'PNG', 'HTML', 'MD', 'RTF', 'CSV'],
-    doc:  ['PDF', 'DOCX', 'TXT', 'HTML', 'RTF', 'MD', 'JPG', 'PNG'],
-    docx: ['PDF', 'TXT', 'HTML', 'RTF', 'MD', 'JPG', 'PNG', 'CSV'],
-    txt:  ['PDF', 'DOCX', 'HTML', 'MD', 'RTF', 'CSV', 'JSON', 'XML'],
-    md:   ['PDF', 'HTML', 'TXT', 'DOCX', 'RTF', 'JPG', 'PNG', 'CSV'],
-    html: ['PDF', 'TXT', 'MD', 'DOCX', 'RTF', 'JPG', 'PNG', 'CSV'],
-    rtf:  ['PDF', 'DOCX', 'TXT', 'HTML', 'MD', 'JPG', 'PNG', 'CSV'],
-    odt:  ['PDF', 'TXT', 'HTML', 'DOCX', 'RTF', 'MD', 'CSV', 'JSON'],
-    ods:  ['CSV', 'PDF', 'JSON', 'XML', 'TXT', 'HTML', 'XLSX', 'DOCX'],
-    xlsm: ['CSV', 'PDF', 'JSON', 'XML', 'TXT', 'HTML', 'XLSX', 'DOCX'],
-    xltx: ['CSV', 'PDF', 'JSON', 'XML', 'TXT', 'HTML', 'XLSX', 'DOCX'],
-    xltm: ['CSV', 'PDF', 'JSON', 'XML', 'TXT', 'HTML', 'XLSX', 'DOCX'],
-    odp:  ['PPTX', 'PDF', 'TXT', 'HTML', 'PNG', 'JPG', 'CSV', 'JSON'],
-    ppt:  ['PPTX', 'PDF', 'TXT', 'HTML', 'PNG', 'JPG', 'CSV', 'JSON'],
-    ppsx: ['PPTX', 'PDF', 'TXT', 'HTML', 'PNG', 'JPG', 'CSV', 'JSON'],
-    pps:  ['PPTX', 'PDF', 'TXT', 'HTML', 'PNG', 'JPG', 'CSV', 'JSON'],
-    // Таблицы
-    xlsx: ['CSV', 'PDF', 'JSON', 'XML', 'TXT', 'HTML', 'DOCX', 'ODS'],
-    xls:  ['CSV', 'PDF', 'JSON', 'XLSX', 'XML', 'TXT', 'HTML', 'DOCX'],
-    csv:  ['XLSX', 'PDF', 'JSON', 'XML', 'TXT', 'HTML', 'DOCX', 'XLS'],
-    json: ['CSV', 'XLSX', 'PDF', 'TXT', 'XML', 'HTML', 'DOCX', 'YAML'],
-    yaml: ['JSON', 'CSV', 'TXT', 'XML', 'HTML', 'MD', 'INI', 'YML'],
-    yml:  ['JSON', 'CSV', 'TXT', 'XML', 'HTML', 'MD', 'INI', 'YAML'],
-    ini:  ['JSON', 'TXT', 'HTML', 'CSV', 'XML', 'YAML', 'INI', 'TOML'],
-    // Архивы
-    zip:  ['TAR', '7Z', 'RAR', 'GZ', 'BZ2', 'XZ', 'TGZ', 'TAR.ZST'],
-    rar:  ['ZIP', 'TAR', '7Z', 'GZ', 'BZ2', 'XZ', 'TGZ', 'TAR.ZST'],
-    '7z': ['ZIP', 'TAR', 'RAR', 'GZ', 'BZ2', 'XZ', 'TGZ', 'TAR.ZST'],
-    tar:  ['ZIP', '7Z', 'RAR', 'GZ', 'BZ2', 'XZ', 'TGZ', 'TAR.ZST'],
+    // Документы — только форматы, которые парсеры реально создают
+    pdf:  ['TXT', 'HTML', 'MD', 'JSON', 'XML', 'PDF'],
+    doc:  ['PDF', 'TXT', 'HTML', 'MD', 'JSON'],
+    docx: ['PDF', 'TXT', 'HTML', 'MD', 'JSON'],
+    txt:  ['PDF', 'HTML', 'MD', 'CSV', 'JSON', 'XML', 'YAML'],
+    md:   ['PDF', 'HTML', 'TXT', 'JSON'],
+    html: ['PDF', 'TXT', 'MD', 'CSV', 'JSON', 'XML', 'YAML'],
+    rtf:  ['TXT', 'HTML', 'MD', 'JSON'],
+    odt:  ['TXT', 'HTML', 'JSON'],
+    // Презентации (PptxParser: только чтение текста)
+    pptx: ['TXT', 'JSON'],
+    ppt:  ['TXT', 'JSON'],
+    ppsx: ['TXT', 'JSON'],
+    pps:  ['TXT', 'JSON'],
+    odp:  ['TXT', 'JSON'],
+    key:  ['TXT', 'JSON'],
+    // Таблицы (XlsxParser + CsvParser)
+    xlsx: ['CSV', 'JSON', 'XML', 'TXT', 'HTML'],
+    xls:  ['CSV', 'JSON', 'XML', 'TXT', 'HTML', 'XLSX'],
+    ods:  ['CSV', 'JSON', 'XML', 'TXT', 'HTML', 'XLSX'],
+    xlsm: ['CSV', 'JSON', 'XML', 'TXT', 'HTML'],
+    xltx: ['CSV', 'JSON', 'XML', 'TXT', 'HTML'],
+    xltm: ['CSV', 'JSON', 'XML', 'TXT', 'HTML'],
+    csv:  ['PDF', 'JSON', 'XML', 'TXT', 'HTML', 'MD'],
+    // Код и данные (JsonParser + YamlParser + IniParser)
+    json: ['CSV', 'PDF', 'TXT', 'XML', 'HTML', 'YAML'],
+    yaml: ['JSON', 'CSV', 'TXT', 'XML', 'HTML'],
+    yml:  ['JSON', 'CSV', 'TXT', 'XML', 'HTML'],
+    ini:  ['JSON', 'TXT', 'HTML'],
+    // Архивы — ZIP создание + извлечение
+    zip:  ['TXT', 'JSON', 'HTML', 'CSV', 'XML'],
+    tar:  ['GZ', 'TXT', 'JSON'],
+    gz:   ['TXT', 'JSON'],
 };
 
 /* Все возможные форматы (для поиска) */

@@ -23,6 +23,11 @@ export class SharpParser {
             const meta = await sharp(input).metadata();
             return writeFile(output, JSON.stringify({ width: meta.width, height: meta.height, format: meta.format, channels: meta.channels }, null, 2), 'utf-8');
         }
+        if (ext === 'pdf') {
+            const { createImagePdf } = await import('../pdf-helper.js');
+            const fmt = _from === 'png' ? 'png' : 'jpg';
+            return createImagePdf(buf, fmt, output);
+        }
         const pipeline = sharp(buf);
         switch (ext) {
             case 'jpg': case 'jpeg': pipeline.jpeg({ quality: 90 }); break;

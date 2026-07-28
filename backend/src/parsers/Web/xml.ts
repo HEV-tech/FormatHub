@@ -17,6 +17,11 @@ export class XmlParser {
             }
             case 'txt':  return writeFile(output, xmlToTxt(src), 'utf-8');
             case 'html': return writeFile(output, xmlToHtml(src), 'utf-8');
+            case 'pdf': {
+                const { createTextPdf } = await import('../pdf-helper.js');
+                const text = src.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                return createTextPdf(text, output);
+            }
             default:     return writeFile(output, src, 'utf-8');
         }
     }

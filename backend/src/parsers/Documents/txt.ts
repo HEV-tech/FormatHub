@@ -32,6 +32,10 @@ export class TxtParser {
         }
 
         console.log(`[TextParser] Output ${result.length} chars → ${output}`);
+        if (ext === 'pdf') {
+            const { createTextPdf } = await import('../pdf-helper.js');
+            return createTextPdf(result, output);
+        }
         await writeFile(output, result, 'utf-8');
     }
 }

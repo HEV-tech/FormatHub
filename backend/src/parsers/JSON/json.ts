@@ -19,6 +19,11 @@ export class JsonParser {
             case 'yml':  return writeFile(output, jsonToYaml(src), 'utf-8');
             case 'txt':  return writeFile(output, jsonToTxt(src), 'utf-8');
             case 'html': return writeFile(output, jsonToHtml(src), 'utf-8');
+            case 'pdf': {
+                const { createTextPdf } = await import('../pdf-helper.js');
+                const text = JSON.stringify(JSON.parse(src), null, 2);
+                return createTextPdf(text, output);
+            }
             default:     return writeFile(output, src, 'utf-8');
         }
     }

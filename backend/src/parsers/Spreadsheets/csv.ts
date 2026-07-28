@@ -14,6 +14,10 @@ export class CsvParser {
             case 'html':  return writeFile(output, csvToHtml(src), 'utf-8');
             case 'md':    return writeFile(output, csvToMd(src), 'utf-8');
             case 'tsv':   return writeFile(output, csvToTsv(src), 'utf-8');
+            case 'pdf': {
+                const { createTextPdf } = await import('../pdf-helper.js');
+                return createTextPdf(src, output);
+            }
             default:      return writeFile(output, src, 'utf-8');
         }
     }
