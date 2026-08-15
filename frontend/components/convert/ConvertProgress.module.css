@@ -1,0 +1,90 @@
+/* - - - ConvertProgress.module.css - - - */
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 24px;
+    background: var(--secondary-black);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.barTrack {
+    width: 100%;
+    height: 8px;
+    background: var(--primary-black);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.barFill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--primary-white);
+    transition: width 0.3s ease;
+}
+
+.statusText {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--secondary-white);
+    margin: 0;
+}
+
+.btnRow {
+    display: flex;
+    gap: 12px;
+}
+
+.downloadBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: var(--primary-white);
+    color: var(--primary-black);
+    border: none;
+    border-radius: 24px;
+    font-family: var(--font-family-base);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.downloadBtn:hover {
+    opacity: 0.85;
+}
+
+.againBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: transparent;
+    color: var(--primary-white);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.againBtn:hover {
+    border-color: var(--secondary-white);
+}
+
+.errorText {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--error);
+    text-align: center;
+    margin: 0;
+}

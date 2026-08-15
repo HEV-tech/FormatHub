@@ -5,7 +5,7 @@
 /* TT Commons Pro (только Medium, остальное через font-weight) */
 @font-face {
   font-family: 'TT Commons Pro';
-  src: url('/fonts/TTCommonsPro-Medium.ttf') format('truetype');
+  src: url('/fonts/TTCommons-Medium.ttf') format('truetype');
   font-weight: 500;
   font-style: normal;
   font-display: swap;

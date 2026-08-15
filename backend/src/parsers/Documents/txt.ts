@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'fs/promises';
+import { LIMITS } from '../index.js';
 
 /**
  * TextParser — конвертирует между текстовыми форматами.
@@ -15,6 +16,16 @@ export class TxtParser {
             src = buf.toString('utf-8');
         }
         console.log(`[TextParser] Read ${src.length} chars from ${input}`);
+
+        // ReDoS guard: regex-based transforms below are O(n) per call but can blow
+        // up on pathological inputs (nested tags, huge lists). Reject oversized
+        // inputs before running them through the regex pipeline.
+        if (src.length > LIMITS.MAX_REGEX_INPUT_CHARS) {
+            throw new Error(
+                `Input too large for text conversion (${(src.length / 1024 / 1024).toFixed(1)} MB exceeds limit)`,
+            );
+        }
+
         const ext = to.toLowerCase();
         let result: string;
 
@@ -29,6 +40,13 @@ export class TxtParser {
             case 'yml':   result = to_yaml(src, from); break;
             case 'xml':   result = to_xml(src, from); break;
             default:      result = src; break;
+        }
+
+        // Guard against runaway output (e.g. a small input expanding massively).
+        if (result.length > LIMITS.MAX_TEXT_OUTPUT_CHARS) {
+            throw new Error(
+                `Output too large for text conversion (${(result.length / 1024 / 1024).toFixed(1)} MB exceeds limit)`,
+            );
         }
 
         console.log(`[TextParser] Output ${result.length} chars → ${output}`);

@@ -1,16 +1,31 @@
-import { exec } from 'child_process';
-import { promisify } from 'util';
-const execAsync = promisify(exec);
+import { execFile, type ChildProcess } from 'child_process';
+import { runWithTimeout, LIMITS } from '../index.js';
 
 export class FfmpegAudioParser {
     static async convert(input: string, output: string, _from: string, to: string): Promise<void> {
-        const ffmpegPath = (await import('ffmpeg-static')).default;
+        const ffmpegPath = (await import('ffmpeg-static')).default as unknown as string;
         if (!ffmpegPath) throw new Error('ffmpeg-static not available');
         const ext = to.toLowerCase();
         const args = FfmpegAudioParser.getArgs(ext);
-        const cmd = `"${ffmpegPath}" -y -i "${input}" ${args} "${output}"`;
-        try { await execAsync(cmd, { timeout: 60000 }); }
-        catch (err: any) { throw new Error(`Audio conversion failed: ${err.message}`); }
+        // SECURITY (C1): pass arguments as an argv array — never interpolate paths
+        // into a shell string. `execFile` does not spawn a shell, so a crafted
+        // filename containing quotes/semicolons/$() cannot break out.
+        const argv = ['-y', '-i', input, ...args.split(' '), output];
+
+        // Reliability: run under runWithTimeout, which SIGKILLs the child process
+        // on timeout so a hung ffmpeg cannot leak or pin the CPU.
+        const childRef: { p?: ChildProcess } = {};
+        const promise = new Promise<void>((resolve, reject) => {
+            const child = execFile(ffmpegPath, argv, {}, (err: any) => {
+                if (err) reject(new Error(`Audio conversion failed: ${err.message}`));
+                else resolve();
+            });
+            childRef.p = child;
+        });
+
+        await runWithTimeout(promise, LIMITS.MAX_CONVERSION_MS, () => {
+            childRef.p?.kill('SIGKILL');
+        });
     }
     static getArgs(ext: string): string {
         switch (ext) {

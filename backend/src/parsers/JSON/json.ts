@@ -21,7 +21,7 @@ export class JsonParser {
             case 'html': return writeFile(output, jsonToHtml(src), 'utf-8');
             case 'pdf': {
                 const { createTextPdf } = await import('../pdf-helper.js');
-                const text = JSON.stringify(JSON.parse(src), null, 2);
+                const text = JSON.stringify(parseJsonOrThrow(src), null, 2);
                 return createTextPdf(text, output);
             }
             default:     return writeFile(output, src, 'utf-8');
@@ -35,6 +35,15 @@ function parseJson(src: string): Record<string, any>[] {
         return Array.isArray(data) ? data : [data];
     } catch {
         return [];
+    }
+}
+
+// M3: parse JSON with a clear, user-facing error instead of a raw SyntaxError.
+function parseJsonOrThrow(src: string): any {
+    try {
+        return JSON.parse(src);
+    } catch {
+        throw new Error('Invalid JSON input: could not parse source file');
     }
 }
 
@@ -53,7 +62,7 @@ function csvEsc(s: string): string {
 }
 
 function jsonToXml(src: string): string {
-    const data = JSON.parse(src);
+    const data = parseJsonOrThrow(src);
     return `<?xml version="1.0" encoding="UTF-8"?>\n${objToXml(data, 'root')}`;
 }
 
@@ -67,7 +76,7 @@ function objToXml(obj: any, tag: string, indent = 0): string {
 }
 
 function jsonToYaml(src: string): string {
-    const data = JSON.parse(src);
+    const data = parseJsonOrThrow(src);
     return typeof data === 'object' ? objToYaml(data) : String(data);
 }
 
@@ -88,7 +97,7 @@ function objToYaml(obj: any, depth = 0): string {
 }
 
 function jsonToTxt(src: string): string {
-    const data = JSON.parse(src);
+    const data = parseJsonOrThrow(src);
     if (Array.isArray(data)) {
         return data.map((r) => typeof r === 'object' ? Object.values(r).join('\t') : String(r)).join('\n');
     }
@@ -96,9 +105,9 @@ function jsonToTxt(src: string): string {
 }
 
 function jsonToHtml(src: string): string {
-    const data = JSON.parse(src);
+    const data = parseJsonOrThrow(src);
     const text = Array.isArray(data)
-        ? data.map((r) => typeof r === 'object' ? Object.entries(r).map(([k, v]) => `<b>${k}:</b> ${v}`).join(' &middot; ') : String(r)).join('<br>\n')
+        ? data.map((r) => typeof r === 'object' ? Object.entries(r).map(([k, v]) => `<b>${escHtml(k)}:</b> ${escHtml(String(v))}`).join(' &middot; ') : escHtml(String(r))).join('<br>\n')
         : JSON.stringify(data, null, 2);
     return `<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><title>JSON</title></head>\n<body><pre>${escHtml(text)}</pre></body></html>`;
 }

@@ -8,9 +8,25 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { readdir, unlink, mkdir, stat } from 'fs/promises';
+import { statfs } from 'fs/promises';
+import rateLimit from 'express-rate-limit';
 import { convert } from './parsers/index.js';
 
 dotenv.config({ path: '.env.local' });
+
+// --- Conversion reliability limits (single source of truth) ---
+// These are consumed by parsers/index.ts (LIMITS). Setting them here keeps all
+// tunables in one place; values already set in the environment take precedence.
+const DEFAULT_LIMITS: Record<string, string> = {
+    MAX_CONVERSION_MS: '120000',        // per-job wall-clock cap
+    MAX_INPUT_BYTES: String(2 * 1024 * 1024 * 1024),   // 2 GB
+    MAX_OUTPUT_BYTES: String(2 * 1024 * 1024 * 1024),  // 2 GB (anti-bomb)
+    MAX_TEXT_OUTPUT_CHARS: String(50 * 1024 * 1024),    // 50 MB
+    MAX_REGEX_INPUT_CHARS: String(5 * 1024 * 1024),     // 5 MB
+};
+for (const [key, val] of Object.entries(DEFAULT_LIMITS)) {
+    if (process.env[key] === undefined) process.env[key] = val;
+}
 
 const app: Express = express();
 const PORT = process.env.PORT || 3001;
@@ -18,6 +34,33 @@ const PORT = process.env.PORT || 3001;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '../uploads');
 const outputDir = process.env.OUTPUT_DIR || path.join(__dirname, '../outputs');
+
+// --- Resource limits (H4) ---
+const MAX_CONCURRENT_JOBS = Number(process.env.MAX_CONCURRENT_JOBS || 2);
+const MIN_FREE_DISK_SPACE_BYTES = Number(process.env.MIN_FREE_DISK_SPACE_BYTES || 500 * 1024 * 1024);
+const RATE_LIMIT_WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000);
+const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 60);
+// In-flight conversion counter — caps CPU/disk pressure from heavy ffmpeg/sharp jobs.
+let activeConversions = 0;
+
+async function hasEnoughDiskSpace(dir: string): Promise<boolean> {
+    try {
+        const { bavail, bsize } = await statfs(dir);
+        return bavail * bsize >= MIN_FREE_DISK_SPACE_BYTES;
+    } catch {
+        // If we can't stat the filesystem, don't block the operation.
+        return true;
+    }
+}
+
+// Rate limiting on upload/convert to mitigate local DoS (H4).
+const conversionLimiter = rateLimit({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    max: RATE_LIMIT_MAX,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many requests, please slow down' },
+});
 
 app.use(cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
@@ -106,7 +149,7 @@ app.get('/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', parsers: 'txt csv json xml md yaml ini pdf docx xlsx pptx zip tar gz bmp ppm pgm pbm jpeg png webp gif tiff heic avif raw wav mp3 ogg flac mp4 avi mov mkv rtf odt srt vtt ass scc epub mobi fb2 iso img dmg svg ai eps dwg dxf stl obj fbx glb' });
 });
 
-app.post('/upload', upload.single('file'), (req: Request, res: Response) => {
+app.post('/upload', conversionLimiter, upload.single('file'), (req: Request, res: Response) => {
     if (!req.file) { res.status(400).json({ error: 'No file uploaded' }); return; }
     if (req.file.size === 0) {
         // Remove the empty file immediately
@@ -117,10 +160,21 @@ app.post('/upload', upload.single('file'), (req: Request, res: Response) => {
     res.json({ success: true, fileId: req.file.filename, filename: req.file.originalname, size: req.file.size });
 });
 
-app.post('/convert', async (req: Request, res: Response) => {
+app.post('/convert', conversionLimiter, async (req: Request, res: Response) => {
     const { fileId, targetFormat, originalFilename } = req.body;
     console.log(`[convert] Request: fileId=${fileId} targetFormat=${targetFormat} originalFilename=${originalFilename}`);
     if (!fileId || !targetFormat) { res.status(400).json({ error: 'fileId and targetFormat required' }); return; }
+
+    // H4: cap in-flight heavy conversions to protect CPU/disk.
+    if (activeConversions >= MAX_CONCURRENT_JOBS) {
+        res.status(429).json({ error: 'Server is busy, please try again shortly' });
+        return;
+    }
+    // H4: refuse to start if the output volume is nearly full.
+    if (!(await hasEnoughDiskSpace(outputDir))) {
+        res.status(507).json({ error: 'Not enough free disk space to process this file' });
+        return;
+    }
 
     // C1: prevent path traversal
     const resolvedInput = path.resolve(uploadDir, path.basename(fileId));
@@ -167,6 +221,7 @@ app.post('/convert', async (req: Request, res: Response) => {
 
     // Run async
     (async () => {
+        activeConversions++;
         try {
             // Stage 1: validate input
             job.status = 'processing';
@@ -199,27 +254,17 @@ app.post('/convert', async (req: Request, res: Response) => {
                 await convert(inputPath, outputPath, ext, targetFormat);
                 console.log(`[convert:${jobId}] Conversion done`);
             } catch (err: any) {
-                console.error(`[convert:${jobId}] Parser error:`, err.message);
-                throw new Error(`Conversion failed (${ext}→${targetFormat})`);
+                // The convert() wrapper already normalizes errors into a safe,
+                // user-facing message (no raw stack/paths). Propagate it as-is.
+                console.error(`[convert:${jobId}] Parser error:`, err?.message || err);
+                throw new Error(err?.message || `Conversion failed (${ext}→${targetFormat})`);
             }
 
-            // Stage 3: verify output
+            // NOTE: output existence/non-empty/size checks now live inside the
+            // convert() wrapper (parsers/index.ts), so they are not duplicated here.
             job.progress = 80;
             scheduleBroadcast(jobId);
-            console.log(`[convert:${jobId}] Stage 3/4 - Verify output`);
-
-            let outputStats;
-            try {
-                outputStats = await stat(outputPath);
-            } catch {
-                throw new Error('Output file not created');
-            }
-
-            if (outputStats.size === 0) {
-                console.warn(`[convert:${jobId}] Output file is EMPTY (0 bytes)`);
-                throw new Error('Conversion produced empty output file');
-            }
-            console.log(`[convert:${jobId}] Output OK: ${outputStats.size} bytes`);
+            console.log(`[convert:${jobId}] Output verified by wrapper`);
 
             // Stage 4: done
             job.progress = 100;
@@ -232,6 +277,9 @@ app.post('/convert', async (req: Request, res: Response) => {
             job.status = 'failed';
             job.error = err.message;
             scheduleBroadcast(jobId);
+        } finally {
+            // H4: release the in-flight slot regardless of success/failure.
+            activeConversions = Math.max(0, activeConversions - 1);
         }
     })();
 

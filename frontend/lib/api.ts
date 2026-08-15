@@ -8,23 +8,23 @@ const api = axios.create({
 });
 
 export const apiClient = {
-  // Upload
-  upload: (file: File, onProgress?: (progress: number) => void) =>
-    api.post('/upload', { file }, {
+  // Upload — H3: must send multipart/form-data, NOT a JSON body, otherwise the
+  // backend multer middleware receives nothing.
+  upload: (file: File, onProgress?: (progress: number) => void) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/upload', formData, {
       onUploadProgress: (event) => {
         if (event.total && onProgress) {
           onProgress(Math.round((event.loaded / event.total) * 100));
         }
       },
-    }),
+    });
+  },
 
   // Convert
   convert: (fileId: string, targetFormat: string) =>
     api.post('/convert', { fileId, targetFormat }),
-
-  // Compress
-  compress: (fileId: string, options: any) =>
-    api.post('/compress', { fileId, ...options }),
 
   // Get history
   getHistory: () =>

@@ -14,18 +14,20 @@ export class WebSocketClient {
       try {
         this.ws = new WebSocket(this.url);
 
-        this.ws.onopen = () => {
+        // M5: use addEventListener so multiple handlers can coexist (previously
+        // onopen/onerror/onclose were overwritten on each connect).
+        this.ws.addEventListener('open', () => {
           this.reconnectAttempts = 0;
           resolve();
-        };
+        });
 
-        this.ws.onerror = () => {
+        this.ws.addEventListener('error', () => {
           reject(new Error('WebSocket connection failed'));
-        };
+        });
 
-        this.ws.onclose = () => {
+        this.ws.addEventListener('close', () => {
           this.attemptReconnect();
-        };
+        });
       } catch (error) {
         reject(error);
       }
@@ -41,10 +43,12 @@ export class WebSocketClient {
     }
   }
 
-  subscribe(jobId: string, callback: (data: any) => void) {
-    if (!this.ws) return;
+  // M5: subscribe via addEventListener and return an unsubscribe fn. This avoids
+  // clobbering other subscribers' onmessage handlers on the shared socket.
+  subscribe(jobId: string, callback: (data: any) => void): () => void {
+    if (!this.ws) return () => {};
 
-    this.ws.onmessage = (event) => {
+    const handler = (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data);
         if (data.jobId === jobId) {
@@ -53,6 +57,11 @@ export class WebSocketClient {
       } catch (error) {
         console.error('WebSocket message parse error:', error);
       }
+    };
+
+    this.ws.addEventListener('message', handler);
+    return () => {
+      this.ws?.removeEventListener('message', handler);
     };
   }
 

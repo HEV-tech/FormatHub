@@ -1,3 +1,5 @@
+const createNextIntlPlugin = require('next-intl/plugin');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -17,4 +19,7 @@ const nextConfig = {
   turbopack: {},
 };
 
-module.exports = nextConfig;
+// next-intl v4.13: apply via wrapper. The request config lives at the default
+// location ./i18n/request.ts (auto-detected), so no path argument is needed.
+// NOTE: Next.js 16 removed the `plugins` key, hence the wrapper form.
+module.exports = createNextIntlPlugin()(nextConfig);

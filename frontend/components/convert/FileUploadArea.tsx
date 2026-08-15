@@ -7,8 +7,10 @@ import FromDeviceIcon from '../../public/icons/convert/FromDevice';
 import DropboxIcon from '../../public/icons/convert/Dropbox';
 import GoogleDriveIcon from '../../public/icons/convert/GoogleDrive';
 
+interface FileInfo { name: string; size: number; type: string; file?: File }
+
 interface FileUploadAreaProps {
-    onFileSelected: (file: { name: string; size: number; type: string }) => void;
+    onFileSelected: (info: FileInfo) => void;
 }
 
 /* ── helpers ──────────────────────────────────────────── */
@@ -92,6 +94,7 @@ export default function FileUploadArea({ onFileSelected }: FileUploadAreaProps) 
                     name: file.name,
                     size: file.size,
                     type: file.type,
+                    file,
                 });
             }
         },
@@ -183,6 +186,7 @@ export default function FileUploadArea({ onFileSelected }: FileUploadAreaProps) 
                     name: file.name,
                     size: file.size,
                     type: file.type,
+                    file,
                 });
             }
         },
@@ -271,10 +275,24 @@ export default function FileUploadArea({ onFileSelected }: FileUploadAreaProps) 
         hiddenInput,
     } = classes;
 
+    const handleAreaKeyDown = useCallback(
+        (e: React.KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+            }
+        },
+        [],
+    );
+
     return (
         <div
             className={`${uploadArea} ${dragging ? classes.dragging : ''}`}
+            role="region"
+            aria-label="File upload area"
+            tabIndex={0}
             onClick={handleAreaClick}
+            onKeyDown={handleAreaKeyDown}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
@@ -328,6 +346,7 @@ export default function FileUploadArea({ onFileSelected }: FileUploadAreaProps) 
                 className={hiddenInput}
                 onChange={handleFileChange}
                 accept="*/*"
+                aria-label="Choose a file to upload"
             />
         </div>
     );

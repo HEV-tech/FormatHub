@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import classes from '../page.module.css';
 import localClasses from './page.module.css';
 import Header from '../../../components/layout/Header';
@@ -9,106 +9,108 @@ import HistoryControls from '../../../components/history/HistoryControls';
 import HistoryTable from '../../../components/history/HistoryTable';
 import HistoryPagination from '../../../components/history/HistoryPagination';
 import type { HistoryItem } from '../../../types/history';
+import { apiClient } from '../../../lib/api';
 
-const allHistory: HistoryItem[] = [
-    {
-        id: '1',
-        fileName: 'annual_report_2023_final_v2.docx',
-        sourceFormat: 'DOCX',
-        targetFormat: 'PDF',
-        size: '2.4 MB',
-        date: 'Oct 24, 14:32',
-        status: 'success',
-    },
-    {
-        id: '2',
-        fileName: 'presentation_q4.pptx',
-        sourceFormat: 'PPTX',
-        targetFormat: 'PDF',
-        size: '8.1 MB',
-        date: 'Oct 24, 13:15',
-        status: 'success',
-    },
-    {
-        id: '3',
-        fileName: 'hero_banner.png',
-        sourceFormat: 'PNG',
-        targetFormat: 'WEBP',
-        size: '1.8 MB',
-        date: 'Oct 24, 12:47',
-        status: 'success',
-    },
-    {
-        id: '4',
-        fileName: 'corrupted_file.pdf',
-        sourceFormat: 'PDF',
-        targetFormat: 'DOCX',
-        size: '3.6 MB',
-        date: 'Oct 24, 11:58',
-        status: 'error',
-        errorMessage: 'Conversion failed',
-    },
-    {
-        id: '5',
-        fileName: 'product_catalog.xlsx',
-        sourceFormat: 'XLSX',
-        targetFormat: 'CSV',
-        size: '524 KB',
-        date: 'Oct 24, 10:03',
-        status: 'success',
-    },
-    {
-        id: '6',
-        fileName: 'promo_video.mp4',
-        sourceFormat: 'MP4',
-        targetFormat: 'MOV',
-        size: '142 MB',
-        date: 'Oct 23, 18:22',
-        status: 'success',
-    },
-    {
-        id: '7',
-        fileName: 'podcast_episode_04.mp3',
-        sourceFormat: 'MP3',
-        targetFormat: 'WAV',
-        size: '48.3 MB',
-        date: 'Oct 23, 15:41',
-        status: 'error',
-        errorMessage: 'Invalid audio codec',
-    },
-    {
-        id: '8',
-        fileName: 'design_mockup_final.sketch',
-        sourceFormat: 'SKETCH',
-        targetFormat: 'PNG',
-        size: '6.7 MB',
-        date: 'Oct 23, 14:10',
-        status: 'success',
-    },
-];
+const ITEMS_PER_PAGE = 8;
 
-const ITEMS_PER_PAGE = 4;
+// H2: map backend record (size: number bytes, date: ISO) → HistoryItem shape.
+function formatBytes(bytes: number): string {
+    if (!bytes || bytes < 0) return '—';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
+}
+
+function mapRecord(rec: any): HistoryItem {
+    return {
+        id: String(rec.id),
+        fileName: rec.fileName,
+        sourceFormat: rec.sourceFormat,
+        targetFormat: rec.targetFormat,
+        size: typeof rec.size === 'number' ? formatBytes(rec.size) : String(rec.size ?? '—'),
+        date: rec.date ? new Date(rec.date).toLocaleString() : '',
+        status: rec.status === 'error' ? 'error' : 'success',
+        errorMessage: rec.errorMessage,
+    };
+}
 
 export default function HistoryPage() {
+    const [items, setItems] = useState<HistoryItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
-    const totalPages = Math.ceil(allHistory.length / ITEMS_PER_PAGE);
 
-    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
-    const currentItems = allHistory.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+    const loadHistory = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const res = await apiClient.getHistory();
+            const data = res.data as any[];
+            setItems(Array.isArray(data) ? data.map(mapRecord) : []);
+        } catch (err: any) {
+            // H2: do not fall back to mock data — show real (empty) state instead.
+            setError(err?.message || 'Failed to load history');
+            setItems([]);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadHistory();
+    }, [loadHistory]);
+
+    const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
+    const safePage = Math.min(currentPage, totalPages);
+    const pageItems = useMemo(
+        () => items.slice((safePage - 1) * ITEMS_PER_PAGE, safePage * ITEMS_PER_PAGE),
+        [items, safePage],
+    );
+
+    const {
+        historyContent,
+        canvas,
+        titleSection,
+        title,
+        subtitle,
+        tableWrap,
+    } = localClasses;
 
     return (
         <div className={classes.homeBlack}>
             <Header />
-            <div className={localClasses.historyContent}>
-                <HistoryControls />
-                <HistoryTable items={currentItems} />
-                <HistoryPagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalItems={allHistory.length}
-                    itemsPerPage={ITEMS_PER_PAGE}
-                    onPageChange={setCurrentPage}
-                />
+            <div className={historyContent}>
+                <div className={canvas}>
+                    <div className={titleSection}>
+                        <h1 className={title}>Conversion History</h1>
+                        <p className={subtitle}>
+                            Your recent file conversions.
+                        </p>
+                    </div>
+
+                    <HistoryControls />
+
+                    <div className={tableWrap}>
+                        {loading ? (
+                            <p className={localClasses.loadingText || ''}>Loading history…</p>
+                        ) : error ? (
+                            <p className={localClasses.errorText || ''}>{error}</p>
+                        ) : (
+                            <HistoryTable items={pageItems} />
+                        )}
+                    </div>
+
+                    {!loading && !error && items.length > 0 && (
+                        <HistoryPagination
+                            currentPage={safePage}
+                            totalPages={totalPages}
+                            totalItems={items.length}
+                            itemsPerPage={ITEMS_PER_PAGE}
+                            onPageChange={setCurrentPage}
+                        />
+                    )}
+                </div>
             </div>
             <Footer />
         </div>
